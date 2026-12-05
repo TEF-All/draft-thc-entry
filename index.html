@@ -194,11 +194,14 @@ const SUPA = {url:'https://uhdbfqhlzvffceulzlus.supabase.co', key:'sb_publishabl
 const sb = window.supabase ? window.supabase.createClient(SUPA.url, SUPA.key, {auth:{persistSession:false, autoRefreshToken:false, detectSessionInUrl:false}}) : null;
 const ENTRY_ID = (new URLSearchParams(location.search).get('e') || '').replace(/[^a-zA-Z0-9-]/g, '');
 const DRAFT_KEY = 'tef-entry-draft-' + ENTRY_ID;
+/* โหมดตัวอย่าง ?e=demo: ใช้ข้อมูลรายการสมมติในหน้านี้เลย ไม่เรียกฐานข้อมูล ไม่ส่งใบสมัคร ไม่เก็บร่าง (ไว้ให้ดูหน้าตาและลองกรอก) */
+const DEMO = ENTRY_ID === 'demo';
 const S = {book:null, ap:null, apDone:null, apErr:null, apBusy:false, entryErr:''};
 const applyBook = () => S.book;
 const dlg = document.getElementById('dlg');
 /* ร่างใบสมัครเก็บในเบราว์เซอร์นี้ (ไม่เก็บไฟล์สลิป) กันข้อมูลหายตอนรีเฟรช */
 function save(){
+  if (DEMO) return true;
   try {
     const ap = S.ap && S.ap.book === ENTRY_ID ? Object.assign({}, S.ap, {slip: S.ap.slip ? Object.assign({}, S.ap.slip, {data:null}) : null}) : null;
     if (ap) localStorage.setItem(DRAFT_KEY, JSON.stringify(ap));
@@ -350,13 +353,14 @@ function apDraft(b){
 }
 function renderApply(focus){
   const el = document.getElementById('apply'), b = applyBook();
-  if (!b) { el.innerHTML = `<div class="panel empty">${S.entryErr ? esc(S.entryErr) : 'กำลังโหลดข้อมูลรายการ…'}</div>`; return; }
+  if (!b) { el.innerHTML = `<div class="panel empty">${S.entryErr ? esc(S.entryErr) : 'กำลังโหลดข้อมูลรายการ…'}${!ENTRY_ID && S.entryErr ? '<p class="hint" style="margin:10px 0 0"><a href="?e=demo">ดูหน้าตัวอย่าง (ข้อมูลสมมติ)</a></p>' : ''}</div>`; return; }
   const v = b.values, cls = coded(b), e = entryCfg(b), open = entryOpen(b), dates = v.event_dates && v.event_dates.from ? td(fmtRange(v.event_dates)) : '—';
-  const head = `<div><div class="eyebrow">ใบสมัครเข้าร่วมการแข่งขันออนไลน์ · Dressage</div><h1>${esc(eventName(b))}</h1>
+  const demoBar = DEMO ? '<div class="flash"><b>หน้าตัวอย่าง</b> ข้อมูลรายการเป็นข้อมูลสมมติ ไม่ใช่รายการจริง · ลองกรอกและกดส่งได้ แต่ไม่มีการส่งหรือเก็บข้อมูลใดๆ</div>' : '';
+  const head = `${demoBar}<div><div class="eyebrow">ใบสมัครเข้าร่วมการแข่งขันออนไลน์ · Dressage</div><h1>${esc(eventName(b))}</h1>
     <p class="lead">${dates} · ${esc(v.venue || '—')}${e.deadline ? ` · ปิดรับสมัคร ${td(fmtDate(e.deadline))}` : ''}</p></div>`;
   if (S.apDone && S.apDone.book === b.id) {
     el.innerHTML = `${head}<div class="panel" style="text-align:center"><h2>ส่งใบสมัครแล้ว</h2><p class="lead" style="margin:0 auto">เลขที่ใบสมัคร <b>${esc(S.apDone.no)}</b> · ${td(S.apDone.pairs || 0)} คู่ · ยอดชำระ <b>${baht(S.apDone.total)}</b></p>
-      <p class="hint">จดเลขที่ใบสมัครไว้ใช้อ้างอิงตอนโอนเงินและติดต่อผู้จัด ผู้จัดการแข่งขันและ TEF เห็นใบสมัครนี้แล้ว</p>
+      <p class="hint">${DEMO ? 'นี่คือหน้าตัวอย่าง ไม่ได้ส่งใบสมัครจริง ไม่มีใครได้รับข้อมูลนี้' : 'จดเลขที่ใบสมัครไว้ใช้อ้างอิงตอนโอนเงินและติดต่อผู้จัด ผู้จัดการแข่งขันและ TEF เห็นใบสมัครนี้แล้ว'}</p>
       <div class="row-acts" style="justify-content:center"><button type="button" class="btn primary" data-do="ap-new">สมัครเพิ่มอีกชุด</button></div></div>`;
     return;
   }
@@ -465,6 +469,11 @@ async function apSubmit(){
     return;
   }
   const pk = entryPayload(b, ap), entry = pk.entry;
+  if (DEMO) {   /* ตัวอย่าง: ทำเหมือนส่งสำเร็จ แต่ไม่ได้ส่งอะไรออกไปเลย */
+    S.apDone = {book:b.id, no:'ตัวอย่าง-001', total:t.total, pairs:t.pairs}; S.ap = null; S.apErr = null;
+    renderApply(); window.scrollTo({top:0, behavior:'smooth'});
+    return;
+  }
   {
     if (!sb) { S.apErr = ['ต่อเซิร์ฟเวอร์ไม่ได้ ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่']; renderApply(); return; }
     S.apBusy = true; renderApply();
@@ -542,8 +551,20 @@ document.getElementById('slip-file').addEventListener('change', e => {
 /* ===== เริ่มทำงาน: อ่านข้อมูลรายการจากคู่มือ (อ่านอย่างเดียว) ===== */
 try { const d = JSON.parse(localStorage.getItem(DRAFT_KEY)); if (d && d.book === ENTRY_ID) S.ap = d; } catch (e) { /* no saved draft */ }
 renderAll();
+/* รายการตัวอย่างสำหรับ ?e=demo: วันที่คิดจากวันนี้ให้เปิดรับสมัครอยู่เสมอ (ข้อมูลทั้งหมดเป็นข้อมูลสมมติ) */
+function demoInfo(){
+  const at = n => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + n); return isoD(d); };
+  const d1 = at(60), d2 = at(61), d3 = at(62);
+  return {id:'demo', status:'announced', ver:'1.0', pony:false, stalls_booked:12,
+    values:{event_name:'ตัวอย่าง · การแข่งขัน Dressage (ไม่ใช่รายการจริง)', event_dates:{from:d1, to:d3}, venue:'สนามตัวอย่าง',
+      fee_perm:'800', fee_temp:'500', fee_tack:'600', bank:'ธนาคารตัวอย่าง', account_name:'สมาคมตัวอย่าง', account_no:'000-0-00000-0', booking_deadline:at(45) + 'T17:00'},
+    classes:[{id:'c1', level:1, test:'T2023 Preliminary 1', date:d1, fee:'1500'}, {id:'c2', level:2, test:'T2023 Preliminary 2', date:d2, fee:'1500'},
+      {id:'c3', level:3, test:'T2023 Novice 1', date:d3, fee:'1800'}],
+    entry:{opens:'', deadline:at(45), stalls:'40', stallIn:at(59), stallOut:at(63)}, docs:{}};
+}
 (async () => {
-  if (!ENTRY_ID) S.entryErr = 'ลิงก์ไม่ครบ ต้องมีรหัสรายการต่อท้าย เช่น …/?e=b-xxxxxx';
+  if (DEMO) { S.book = bookFromInfo(demoInfo()); document.title = 'สมัครแข่งขันและจองคอก · ตัวอย่าง'; }
+  else if (!ENTRY_ID) S.entryErr = 'ลิงก์ไม่ครบ ต้องมีรหัสรายการต่อท้าย เช่น …/?e=b-xxxxxx';
   else if (!sb) S.entryErr = 'ต่อเซิร์ฟเวอร์ไม่ได้ ตรวจสอบอินเทอร์เน็ตแล้วโหลดหน้านี้ใหม่';
   else {
     const {data, error} = await sb.rpc('entry_info', {p_book:ENTRY_ID});
