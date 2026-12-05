@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>สมัครแข่งขันและจองคอก · TEF</title>
+<!-- เว็บรับสมัครนักกีฬาและจองคอก: ระบบแยกจากระบบทำคู่มือ THC (โฟลเดอร์ entry-site/) แก้ที่ไฟล์นี้แล้วรัน python3 entry-site/build.py
+     ข้อมูลรายการอ่านจากคู่มือที่ประกาศแล้วผ่าน entry_info (อ่านอย่างเดียว) ส่งใบสมัครผ่าน entry_submit เท่านั้น -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Sarabun:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+[hidden]{display:none!important}
+img{max-width:100%}
+:root{
+  --bg:#E6EBF2; --surface:#E6EBF2; --surface-2:#DCE2EA; --ink:#2A3443; --ink-2:#4A5566; --ink-3:#5D687A; --line:#CDD5E0;
+  --accent:#0A7383; --accent-2:#13B5C6; --accent-soft:rgba(31,240,214,.18); --on-accent:#04343C;
+  --grad:linear-gradient(135deg,#1FF0D6,#2BC2E3); --glow:0 8px 18px -8px rgba(32,200,214,.75);
+  --field:#E6EBF2; --field-hi:#EEF2F7; --line-strong:#B3BDCB; --edge:rgba(255,255,255,.6);
+  --sh-dark:rgba(163,177,198,.78); --sh-light:rgba(255,255,255,.95);
+  --raise:7px 7px 16px var(--sh-dark),-7px -7px 16px var(--sh-light); --raise-sm:3px 3px 8px var(--sh-dark),-3px -3px 8px var(--sh-light);
+  --press:inset 3px 3px 7px var(--sh-dark),inset -3px -3px 7px var(--sh-light);
+  --lock:#B42318; --lock-soft:#FCE9E7; --fill:#8A6A00; --fill-strong:#F2C200; --fill-soft:#FFF5C4;
+  --value:#0D6A70; --value-soft:#DCF0EF; --prop:#6236C9; --prop-soft:#EEE8FC;
+  --ok:#1D7445; --ok-soft:#E0F2E7; --warn:#A44C06; --warn-soft:#FDEFDF;
+  --dr:#0E8E9C; --jp:#2E7D4A; --ev:#A35F14;
+  --paper:#FFFFFF; --paper-ink:#151515; --paper-muted:#6B6F76; --paper-line:#C9CDD3; --paper-red:#C8102E;
+  --paper-lock:#FCE4E1; --paper-lock-rule:#D92D20; --paper-fill:#FFE53B; --paper-fill-soft:#FFF6B8; --paper-fill-rule:#D9B200;
+  --paper-prop:#7B4DFF; --paper-prop-soft:#F1ECFF; --paper-ok:#1D7445; --paper-chg:#E8590C; --paper-shadow:rgba(20,30,48,.13); --paper-sel:#12A7B8;
+  --font-ui:"FEI","Sukhumvit Set","IBM Plex Sans Thai","Noto Sans Thai",system-ui,-apple-system,sans-serif; /* English = FEI, Thai = Sukhumvit Set */
+  --font-doc:"FEI","Sukhumvit Set","Sarabun","Noto Sans Thai",sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-ui);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h1,h2,h3{text-wrap:balance;line-height:1.3;margin:0}
+.gut{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.shell{max-width:1480px;margin:0 auto}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--surface);border-bottom:1px solid var(--line)}
+.top-in{display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap;padding-block:10px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand .seal{flex:none;width:34px;height:34px;border-radius:8px;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;font:600 11px/1 var(--font-mono);letter-spacing:.06em}
+.brand b{display:block;font-size:15px}
+.brand small{display:block;color:var(--ink-3);font-size:12px}
+main{padding-block:18px 56px}
+.bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:6px 12px;cursor:pointer;font-weight:500;font-size:13.5px;color:var(--ink)}
+.btn:hover{border-color:var(--ink-3)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.primary:hover{background:var(--accent-2)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.miss{border-top:1px dashed var(--line);padding-top:8px;font-size:13px;display:flex;flex-direction:column;gap:6px}
+.miss b{color:var(--warn)}
+.miss ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:5px}
+.miss button{border:1px solid var(--line);background:var(--fill-soft);border-radius:6px;padding:2px 8px;font-size:12.5px;cursor:pointer;color:var(--ink)}
+fieldset{border:0;margin:0;padding:0;min-width:0;display:flex;flex-direction:column;gap:10px}
+.v[data-cover]{white-space:pre-line}
+.inp{width:100%;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:7px 10px;font-size:14.5px;min-width:0}
+.inp:focus{border-color:var(--accent);outline:2px solid var(--accent-soft);outline-offset:0}
+textarea.inp{resize:vertical;min-height:64px;line-height:1.5}
+.hint{font-size:12px;color:var(--ink-3)}
+.rm{flex:none;border:1px solid var(--line);background:var(--surface);width:30px;height:32px;border-radius:7px;cursor:pointer;color:var(--ink-3)}
+.rm:hover{color:var(--lock);border-color:var(--lock)}
+.add{align-self:flex-start;border:1px dashed var(--line);background:transparent;border-radius:7px;padding:3px 10px;font-size:12.5px;cursor:pointer;color:var(--accent)}
+fieldset:disabled .add,fieldset:disabled .rm{display:none}
+fieldset:disabled .inp{background:var(--surface-2);color:var(--ink-2)}
+.status{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.ver{font:500 12px var(--font-mono);color:var(--ink-3)}
+.v{border-radius:2px}
+.v.empty{color:var(--paper-muted)}
+.v:not(.empty){color:inherit}
+.read{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+.lead{max-width:72ch;color:var(--ink-2);font-size:16px;margin:.4em 0 0}
+.eyebrow{font:500 12px var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+.read h1{font-size:28px;margin-top:4px}
+.read h2{font-size:20px;margin-bottom:10px}
+.read p{max-width:75ch}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--ink-2);background:var(--surface-2);font-size:13px;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.num{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.list{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.list li{max-width:85ch}
+.chip{font-size:12.5px;padding:1px 8px;border-radius:6px;background:var(--surface-2);border:1px solid var(--line)}
+.chip.px{background:var(--prop-soft);border:1px dashed var(--prop);color:var(--prop)}
+.sel{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:5px 8px;font-size:13px}
+body{background:var(--bg)}
+.top{background:var(--bg);border-bottom:0;box-shadow:0 8px 18px -12px var(--sh-dark)}
+.brand .seal{background:var(--surface);color:var(--accent);border-radius:50%;box-shadow:var(--raise-sm)}
+.brand .seal{width:40px;height:40px}
+.brand small{letter-spacing:.04em}
+.status,.panel,.tbl-wrap{background:var(--surface);border:1px solid var(--edge);box-shadow:var(--raise)}
+.status,.tbl-wrap{border-radius:20px}
+.panel{border-radius:24px}
+.bar{margin-bottom:18px}
+fieldset{gap:16px}
+.btn{border:0;border-radius:999px;padding:7px 15px;background:var(--surface);color:var(--ink-2);box-shadow:var(--raise-sm)}
+.btn:hover{color:var(--accent)}
+.btn:active{box-shadow:var(--press)}
+.btn.primary,.btn.primary:hover{background:var(--grad);color:var(--on-accent);font-weight:600;box-shadow:var(--raise-sm),var(--glow)}
+.btn.primary:hover{filter:brightness(1.05)}
+.inp,.sel{background:var(--field);border:1px solid transparent;box-shadow:var(--press)}
+.inp{border-radius:14px}
+.sel{border-radius:999px;padding:6px 12px}
+.inp:focus{border-color:var(--accent-2);outline:0;box-shadow:var(--press),0 0 0 3px var(--accent-soft)}
+.rm{border:0;border-radius:12px;background:var(--surface);box-shadow:var(--raise-sm)}
+.rm:active,.add:active{box-shadow:var(--press)}
+.add{border:0;border-radius:999px;padding:5px 13px;background:var(--surface);color:var(--accent);box-shadow:var(--raise-sm)}
+.miss button,.chip{border-radius:999px}
+.eyebrow{font-family:var(--font-ui);letter-spacing:.02em}
+@media (prefers-reduced-motion:reduce){
+*{transition:none!important;scroll-behavior:auto!important}
+}
+.late{color:var(--lock);font-weight:600}
+.okc{color:var(--ok);font-weight:600}
+.muted{color:var(--ink-3)}
+.empty{text-align:center;color:var(--ink-3);padding:28px 12px}
+.row-acts{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.head-row{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-end;justify-content:space-between}
+.flash{border-radius:16px;padding:10px 14px;font-size:14px;background:var(--warn-soft)}
+.flash.ok{background:var(--ok-soft)}
+dialog.dlg{border:0;border-radius:22px;padding:0;background:var(--surface);color:var(--ink);box-shadow:var(--raise);width:min(560px,calc(100vw - 32px))}
+dialog.dlg::backdrop{background:rgba(20,28,40,.38)}
+.dlg form{padding:20px;display:flex;flex-direction:column;gap:12px}
+.dlg h3{font-size:18px}
+.dlg-acts{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+td .inp{min-width:180px}
+.cls-tbl td .inp{min-width:90px;padding:5px 8px}
+.cls-tbl [data-ck="test"]{min-width:230px}
+.cls-tbl [data-ck="date"]{min-width:128px}
+.code{font:600 13px var(--font-mono);white-space:nowrap}
+.ap-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media (max-width:900px){
+.ap-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:520px){
+.ap-grid{grid-template-columns:minmax(0,1fr)}
+}
+.ap-grid label,.ap-lab{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--ink-2)}
+.grid-wrap{max-height:72vh;overflow:auto}
+.egrid{border-collapse:separate;border-spacing:0;font-size:13px;min-width:100%}
+.egrid th{position:sticky;top:0;z-index:2;background:var(--surface-2);font-size:12px;white-space:nowrap;text-align:center;padding:5px 6px;border-bottom:1px solid var(--line)}
+.egrid thead tr:nth-child(2) th{top:31px}
+.egrid td{padding:3px 4px;border-bottom:1px solid var(--line);white-space:nowrap;background:var(--surface)}
+.egrid td .inp{min-width:0;padding:5px 7px;border-radius:9px;font-size:13px}
+.egrid .w-name .inp{width:190px}
+.egrid .w-cat select{width:112px}
+.egrid .sk0{position:sticky;left:0;z-index:1;width:34px;text-align:center;color:var(--ink-3)}
+.egrid .sk1{position:sticky;left:34px;z-index:1}
+.egrid th.sk0,.egrid th.sk1{z-index:3}
+.egrid td.cc{text-align:center}
+.egrid td.cc input{width:18px;height:18px;accent-color:var(--accent-2)}
+.egrid td.num{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink-2)}
+.egrid .ch label{display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer;font-weight:600}
+.egrid .ch small{font-weight:400;color:var(--ink-3);font-size:10.5px;line-height:1.25}
+.egrid .dayh{color:var(--accent)}
+.egrid tr.same td{border-top:0}
+.egrid tr.same .w-name .inp,.egrid tr.same .w-cat select{color:var(--ink-3)}
+.egrid tr.same .sk0{color:transparent}
+.egrid .inp.bad{box-shadow:var(--press),0 0 0 2px var(--lock)}
+.brand img.seal{flex:none;width:38px;height:38px;object-fit:contain;background:none;box-shadow:none;border-radius:0}
+.err{background:var(--lock-soft);color:var(--lock);border-radius:14px;padding:9px 13px;font-size:13.5px;margin-top:10px}
+.err ul{margin:4px 0 0;padding-left:18px}
+.ap-bar{position:sticky;bottom:0;z-index:5;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;background:var(--surface);box-shadow:0 -10px 22px -14px var(--sh-dark);border:1px solid var(--edge);border-radius:18px;padding:10px 16px}
+</style>
+</head>
+<body class="entry-site">
+<header class="top">
+  <div class="shell gut top-in">
+    <div class="brand"><img class="seal" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAATQAAAIwCAMAAAA/JmcmAAABgFBMVEUAAAAoKGj4+OgoOHj4+Mg4OHhISHhoaIjYGCiIiJh4eIhYWHiYmJjo6LhYWIi4uKjY2Lg4OGioqKjIyKhIOHg4KGjY2NgYGGioqLjIyMiYiJi4uMhYSHhIWIi4qKgoKHhoWIioqJg4SIjo6NiomJh4aIj46LiIiKhoaJhYaJiYmLjo2LjYyLjIuKhoeJh4eJh4eKiIeJgYKHgoGGhISIjIyLj4+Lh4iKg4SHiImKjo6OjoGCg4KHjYKCiIeIiYmKjoKCj46OiYqLiouLj46Ni4uLjoODjoSEjYGBj42Mj4qJjoiHjoaFj4yLj4uKjoeGjIKDjIyNjo2NjoWFiomKhYWJjomIi4yMj4+Ni4KDj4+PjI2NjoaGj4mIjoWEjIKCgYKGjo6MjYyNh4KFj46MjIuMjoiIjoeHjoSDhoKFjoKDioKDhYKGiIKFjoqJjoyMjIuLj42LjYmJjIeHioiJjIqKjoyLioeIhYOGioKEjIWFjIGCjo2MjYqJiIiIjY6NiT6z8LAAAAgHRSTlMA/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////1AKuiAAAD46SURBVHja7X0FgyPJlaaipIjoZBQzs1RM013V3O5BD5q9a3v5luHu1kd//d6LlFSCTEFNt7cqlc/uKcrKUn56TBGLRRRRRBFFFFFEEUUUUUQRRRRRRBFFFFFEEUUUUUQRRRRRRBFFFFFEEUUUUUQRRRRRRBFFFFFEEUUUUUQRRRRRRBFFFFFEEe0DERJhsDtmEWj3AS1C7R6YRajtqMWWMYsA3EYig7+IaEUk/XCKRDUCLQLtQVnMpU8jzLZhtQi0e9jPAEmNaANqEWbbKP9F0Mq+oEWyuhou+XNaFF5tidrdxwgzf9DIOtCCL45QWxJLshqqR5gFytwiKiuYRXj5msRF0CK7uY2Ddu8r9hO2H/HjPYbtfj/bc74KRIZEOE59B/JfeYdHC9o9n/pH/vrjB23n5/4xvxsi1HZ5drK/mC0+fLm8+vy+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" alt="ตราสมาคมกีฬาขี่ม้าแห่งประเทศไทย ในพระบรมราชูปถัมภ์"><div><b>สมัครแข่งขันและจองคอก · Dressage</b><small>สมาคมกีฬาขี่ม้าแห่งประเทศไทย ในพระบรมราชูปถัมภ์ · ต้นแบบระบบ</small></div></div>
+  </div>
+</header>
+<datalist id="clubs"></datalist>
+<main class="shell gut"><section id="v-apply"><div class="read" id="apply"><div class="panel empty">กำลังโหลดข้อมูลรายการ…</div></div><input type="file" id="slip-file" accept="image/*,.pdf" hidden></section></main>
+<dialog class="dlg" id="dlg"><form method="dialog" id="dlg-form"></form></dialog>
+<noscript><div class="panel empty">หน้านี้ต้องเปิด JavaScript เพื่อกรอกใบสมัคร</div></noscript>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
+<script>
+"use strict";
+(function () {
+/* ===== เว็บรับสมัครนักกีฬาและจองคอก (แยกจากระบบคู่มือ THC) =====
+   ไฟล์เดียวจบ ไม่ใช้โค้ดของแอปคู่มือ: อ่านข้อมูลรายการจากคู่มือที่ประกาศแล้วผ่าน RPC entry_info (อ่านอย่างเดียว)
+   และส่งใบสมัครผ่าน RPC entry_submit เท่านั้น ไม่ต้องล็อกอิน ไม่ส่งข้อมูลกลับไปแก้คู่มือ
+   ลิงก์: ?e=<รหัสคู่มือ> */
+const SUPA = {url:'https://uhdbfqhlzvffceulzlus.supabase.co', key:'sb_publishable_fzCPpev2p2YEiyTtnjI8yg_z0SWADKq'};
+const sb = window.supabase ? window.supabase.createClient(SUPA.url, SUPA.key, {auth:{persistSession:false, autoRefreshToken:false, detectSessionInUrl:false}}) : null;
+const ENTRY_ID = (new URLSearchParams(location.search).get('e') || '').replace(/[^a-zA-Z0-9-]/g, '');
+const DRAFT_KEY = 'tef-entry-draft-' + ENTRY_ID;
+const S = {book:null, ap:null, apDone:null, apErr:null, apBusy:false, entryErr:''};
+const applyBook = () => S.book;
+const dlg = document.getElementById('dlg');
+/* ร่างใบสมัครเก็บในเบราว์เซอร์นี้ (ไม่เก็บไฟล์สลิป) กันข้อมูลหายตอนรีเฟรช */
+function save(){
+  try {
+    const ap = S.ap && S.ap.book === ENTRY_ID ? Object.assign({}, S.ap, {slip: S.ap.slip ? Object.assign({}, S.ap.slip, {data:null}) : null}) : null;
+    if (ap) localStorage.setItem(DRAFT_KEY, JSON.stringify(ap));
+  } catch (e) { /* storage full or blocked: the form still works, the draft just is not kept */ }
+  return true;
+}
+/* ข้อมูลรายการจาก entry_info (เฉพาะคู่มือที่ประกาศแล้ว) -> รูปแบบที่ฟอร์มใช้ */
+const bookFromInfo = i => ({id:i.id, status:i.status, ver:i.ver || '1.0', values:i.values || {}, classes:i.classes || [], entry:i.entry || {}, docs:i.docs || {},
+  pony:!!i.pony, stallsBooked:i.stalls_booked || 0, entries:[]});
+
+/* ===== ตัวช่วย: วันที่ ตัวเลข เงิน คลาส ===== */
+const now = () => Date.now();
+const rid = p => p + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const TH_M = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const td = String;
+function ymd(iso){ const [y,m,d] = iso.split('-').map(Number); return {y,m,d}; }
+function fmtDate(iso){ const a = ymd(iso); return `${a.d} ${TH_M[a.m-1]} ${a.y+543}`; }
+function fmtRange(r){
+  if (!r || !r.from) return '';
+  if (!r.to || r.to === r.from) return fmtDate(r.from);
+  const a = ymd(r.from), b = ymd(r.to);
+  if (a.y===b.y && a.m===b.m) return `${a.d} – ${b.d} ${TH_M[a.m-1]} ${a.y+543}`;
+  if (a.y===b.y) return `${a.d} ${TH_M[a.m-1]} – ${b.d} ${TH_M[b.m-1]} ${a.y+543}`;
+  return `${fmtDate(r.from)} – ${fmtDate(r.to)}`;
+}
+function fmtDT(v){ const [d,t] = v.split('T'); return fmtDate(d) + (t ? ` เวลา ${t.replace(':','')} น.` : ''); }
+function fmtMoney(v){ const n = Number(String(v).replace(/[,\s]/g,'')); return isFinite(n) && String(v).trim() !== '' ? n.toLocaleString('en-US') : String(v); }
+const DAY = 864e5, HOUR = 36e5;
+const CLUBS = [["หน่วยม้าทรงประจำพระองค์ฯ","RSU"],["ชมรมขี่ม้า ทหารม้ารักษาพระองค์","HG"],["สมาคมราชกรีฑาสโมสรโปโลคลับ","RBSC"],["ชมรมกีฬาขี่ม้า ค่ายทองฑีฆายุ"],["ชมรมขี่ม้าค่ายอดิศร / ชมรมกีฬาขี่ม้ากองทัพบก","CC"],["ชมรมนักขี่ม้า กองพันสัตว์ต่าง","P.S.R.C."],["สโมสรขี่ม้าและตีคลีในพระบรมราชูปถัมภ์"],["ชมรมขี่ม้า อีเควสเทรี่ยนพาราไดซ์","EP"],["ชมรมขี่ม้า วินดี้ เชียงใหม่","W.E.C"],["สโมสร เดอะฮอร์สชูพอย์ทรีสอร์ท แอนด์ คันทรี่คลับ","HSP"],["สโมสร โจโจ้ ฮอร์ส คลับ","JOJO"],["ศูนย์ฝึกขี่ม้า กรมทหารราบที่ 21 รักษาพระองค์","NQG"],["สโมสร คนรักม้า","HLC"],["ชมรมขี่ม้า ลัดดาแลนด์","LEC"],["สโมสร นิว อีเควสเทรียน โซไซตี้ คลับ","NESC"],["ชมรมขี่ม้า ฟินิกซ์ไรดิ้ง อาคาเดอมี","PRA"],["ชมรมขี่ม้า ค่ายสุรนารี","SRC"],["สโมสรขี่ม้า บ้านริมน้ำ","BRN"],["สโมสร เช็คเมท ฮอร์ส คลับ","CMHC"],["สโมสร เซนต์แอนดรูส์ อีเควสเทรี่ยน เซ็นเตอร์","ST.AEC"],["ชมรม กีฬาขี่ม้าชมวิวระยอง","CV"],["สโมสร ไทย โปโล แอนด์ อีเควียสเตรียน คลับ","Thai Polo"],["สโมสร แม็กซ์วิน","Maxwin"],["ชมรม เค เอ็ม แอล สตัดท์","KML STUD"],["ชมรมขี่ม้า MCC แสนสุข","MCC"],["ชมรม สมานฟาร์ม","SM"],["สโมสร กีฬาขี่ม้าโกลด์เด้นฮอร์ส","GHRC"],["ชมรมขี่ม้า วิว ชาเล่ต์","VCH"],["ชมรมขี่ม้า เดอะฮอร์สเซส","The Horses"],["ชมรมขี่ม้า เปรมปรีดิ์บายใจ"],["สโมสร ปิยะชาติ ฮอร์สไรด์ดิ้ง คลับ","PHRC"],["ชมรมขี่ม้า ไอซ์ธารา พัทยา","ITP"],["สโมสรขี่ม้า เฮ้าส์ ออฟ ฮอร์ส","HOH"],["ชมรมขี่ม้า สกายไวท์ ฮอร์ส ไรดิ้ง คลับ","SWHR"],["ชมรมขี่ม้า เอ็นพี อีเควสเตรียนคลับ บาย มานะ","NPEC"],["ชมรมขี่ม้า อุบล โพนี่ คลับ","UPC"],["ชมรม กีฬาขี่ม้านครศรีธรรมราช","N.SRC"],["สโมสรขี่ม้า เลิศนิมิต บ้านเลี้ยงม้า","LNM"],["ชมรมขี่ม้า FARO FARM 101","FF101"],["ชมรม 22nd Horse Club","22HC"],["สโมสรขี่ม้า กรุงเทพอีเควสเตรียนเซ็นเตอร์","B.E.C."],["ชมรมขี่ม้า ออชาร์ดปาร์ค","OP"],["ชมรมขี่ม้า ภูผาหมอก","PPM"],["ชมรม อนุรักษ์ม้าไทยแสนรู้"],["ชมรมขี่ม้าฮอร์ส คลับ ไทยแลนด์"],["ชมรม มวกเหล็ก ไรดิ้ง คลับ"],["ชมรมขี่ม้า ฮอร์ส โกลด์ คิม"],["สโมสร แจ้งวัฒนะฮอสสปอร์ทคลับ","CWN"],["ชมรม สปิริต ฮอร์ส ไรด์ดิ้ง","SHR"],["ชมรมขี่ม้า โรดิโอ ฮอร์ส ไรด์ดิ้ง","R.H.R"],["สโมสร Cattymax Horse Riding","CMHR"],["โรงเรียนสอนขี่ม้าอัศวิน","KEA"],["สโมสร เดอะฮอร์สแลนด์ไรด์ดิ้งคลับ","THRC"],["ชมรมขี่ม้า สุภาวดี แรนซ์"],["ชมรมขี่ม้า ลาดกระบังอีเควสเทรียน"],["ชมรมขี่ม้า พจนา ฟาร์ม","PN"],["ชมรมขี่ม้า หาดใหญ่ ฮอร์ส สปอร์ต","HHS"],["ชมรมขี่ม้า รักม้ารักษ์ป่า ลลิตาฟาร์ม","LLL"],["สโมสร นอร์ท สตาร์","NS"],["สโมสรขี่ม้า ไอ แอม ฮอร์ส ไรดิ้ง","I AM"],["ชมรม สปินนิ่ง ฮอร์ส ไทยแลนด์","SHTH"],["ชมรมขี่ม้า เขาใหญ่ฮอร์สแมน","KYHM"],["ชมรมขี่ม้า กองพันทหารม้าที่ 19","C.S.C."],["สโมสร บีบี อาราเบียน ฟาร์ม","BBA"],["ชมรม ไร่เหมือนฝัน กาญจนบุรี","RMK"],["ชมรมขี่ม้า อุดรธานี","U.D.E.C"],["ชมรมขี่ม้า ปีโป้ โพนี่ คลับ"],["ชมรมขี่ม้า กองการสัตว์และเกษตรกรรมที่ 1"],["ชมรมขี่ม้า เจทีทีดับเบิ้ลยูฮอร์สฟาร์ม"],["ชมรมขี่ม้า P.O. Ranch","P.O."],["ชมรมขี่ม้า จังหวัดพะเยา","PYRC"],["ชมรมขี่ม้า ฟาร์มสวีท ฮอร์ส","SHFarm"],["ชมรมขี่ม้า จรัญ 92 ฮอร์สไรด์ดิ้ง","C92HR"],["สโมสรขี่ม้า อัศวแพทย์แห่งมหาวิทยาลัยเทคโนโลยีมหานคร"],["สโมสรขี่ม้า ฟ้าใส","FSHRC"],["ชมรมขี่ม้า The Herd","THT"],["ชมรมขี่ม้า สมุยไรดิ้ง คลับ"],["ชมรมขี่ม้า มหาวิทยาลัยเกษตรศาสตร์ กำแพงแสน","KU.KPS.HRC"],["ชมรมขี่ม้า สโล บันนี่","SLO"],["ชมรมขี่ม้า วังเพชรฟาร์ม"],["ชมรมขี่ม้า เลฟอร์ท อีเควสเทรียน คลับ"],["ชมรมขี่ม้า บัวทองแก้วฟาร์ม","BTK"],["ชมรมขี่ม้า มอนทาน่า สุรินทร์"],["ชมรมขี่ม้า โรงเรียน อบจ.สงขลาพิทยานุสรณ์"],["ชมรมขี่ม้า ฮอร์สซ์ ยูไนเต็ด","H.U.C"],["ชมรมขี่ม้า สงขลา บาเรล เรสซิ่ง คลับ (ดี.ดี.ฟาร์ม-สงขลา บาเรล เรสซิ่ง คลับ)"],["ชมรมขี่ม้า บ้านคอกม้า คาวบอยฟาร์ม","B.B.C.F"],["ชมรมขี่ม้า เพ็ชรไทย ฟาร์ม","PT"],["ชมรมขี่ม้า ซี ทู","C2"],["ชมรมขี่ม้า ตำรวจม้า 191","M.P.C."],["ชมรมขี่ม้า ฮอสมาสเตอร์ไทยแลนด์","HMT"],["ชมรมขี่ม้า ฟาร์มม้าอรุณ","ARHF"],["ชมรมขี่ม้า บริษัท อีเควสเตรียน เอ็ดดูเคชั่น เซ็นเตอร์ เชียงใหม่","EEC"],["ชมรมขี่ม้า ชายหาดระยอง","RBHR"],["ชมรมขี่ม้า ธนัชฟาร์มม้าและสวนเกษตรพอเพียง","TFH"],["ชมรมขี่ม้า เพื่อสุขภาพ กิ้กกะก้อ"],["ชมรมขี่ม้า The Wind of Heaven Horse Riding Club"],["ชมรม กีฬาขี่ม้าจังหวัดสตูล","S.H.C"],["ชมรม กีฬาขี่ม้าชมวิวบางกอก","CBC"],["ชมรมขี่ม้า กู๊ดฟิวส์ อีเควสเตรียน คลับ","Good Feel"],["ชมรมขี่ม้า บ้านม้าควนพลา","Ban-Ma"],["ชมรม กีฬาขี่ม้าจังหวัดปัตตานี","P.H.C"],["ชมรม กีฬาขี่ม้าจังหวัดพังงา","P.N.H.C."],["ชมรม กีฬาขี่ม้าจังหวัดสุราษฎร์ธานี (ชมทัศน์ ฟาร์ม)","SRT"],["ชมรมขี่ม้า ลอยเด่น ฮอร์ส มาสเตอร์"],["ชมรมขี่ม้า สุพรรณ ฮอร์ส สปอร์ท คลับ","SP Club"],["ชมรมขี่ม้า สร้างเงินอะคาเดมี่"],["ชมรมขี่ม้า เอลกาบาโญ่ คลับ","Caballo"],["สโมสรขี่ม้า ลิตเติ้ลบิทฮอร์สคลับ"],["ชมรมขี่ม้า สมุทรปราการ ฮอร์ส ไรดิ้ง คลับ","SPHRC"],["ชมรมขี่ม้า เชาวณัฏฟาร์ม","CHF"],["ชมรมขี่ม้า BH Farm Horse Club"],["ชมรมขี่ม้า ไร่คาราวาน"],["ชมรมขี่ม้า MM Rice and Ranch"],["ชมรมขี่ม้า Phatthalung Mountain View Ranch","P.M.V.R."],["ชมรมขี่ม้า บ้านคอกม้าบางพลี","BRPC"],["ชมรมขี่ม้า ภูสายลม","PSLC"],["ชมรมขี่ม้า ภูสิน ฟาร์ม","P.S."],["ชมรมขี่ม้า SK Horse Stable Sakonnakhon","SKHS"],["ชมรมขี่ม้า เอสซี อีเควสเทรียน คลับ","SCEC"],["ชมรมขี่ม้า เดอะ เฮย์-อีเควสเทรี่ยน เซ็นเตอร์","The Hay"],["สโมสรขี่ม้า เอฟ ดี แอล ไรดิ้งคลับ","FDL"],["ชมรมขี่ม้า Pari Passu บ้านสวนตะวัน","PPT"],["ชมรมขี่ม้า ภูดิศ ฮอร์ส คลับ เขาใหญ่"],["ชมรมขี่ม้า สถาบันสอนขี่ม้ามอราเซีย","MHA"],["ชมรมขี่ม้า ฮอส แฟมิลี่"],["สโมสรขี่ม้า ฮอสเฮเว่น","HORSE HAVEN"],["ชมรมขี่ม้า บีเบล ระยอง","B’BELL"],["ชมรมขี่ม้า ฮาร์โมเนีย","HM"],["สโมสร ดรีมเมอร์ สตั๊ด ฟาร์ม","D.S.F."],["ชมรมขี่ม้า บ้านม้าริมคลอง","BAANMA"],["สโมสรขี่ม้า ชาวาลลิโน อีเควสเทรียน เซ็นเตอร์","CHA"],["ชมรมขี่ม้า เคพี อีเควสเตรียนเซ็นเตอร์","KPEC"],["ชมรมขี่ม้า Jumping Academy"],["สโมสรขี่ม้า นิรันดร์","NECP"],["ชมรมขี่ม้า LL Pegasus Club","LL Pegasus"],["ชมรมขี่ม้า คอกม้ากุลชา","KLC"],["ชมรมขี่ม้า แฮปปี้ ฟาร์ม สุราษฏร์ธานี","HFS"],["สโมสรขี่ม้า บ้านมนตรี","BMEC"],["ชมรมขี่ม้า บีบี ฮอร์ส สเตเบิ้ล ไทยแลนด์","BB.HS"],["ชมรมขี่ม้า เบรฟฮอร์สไทยแลนด์","BHT"],["สโมสรขี่ม้า คอกม้ามิตรภาพ","R2HSC"]];
+const clubList = () => CLUBS.map(([n, a]) => `<option value="${esc(n)}"${a ? ` label="${esc(a)}"` : ''}></option>`).join('');
+const TH_S = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+function fmtD(ms){ const d = new Date(ms); return td(`${d.getDate()} ${TH_S[d.getMonth()]} ${d.getFullYear() + 543}`); }
+const startMs = b => { const r = b.values.event_dates; return r && r.from ? new Date(r.from + 'T00:00:00').getTime() : null; };
+const eventName = b => (b.values.event_name || '').trim() || 'คู่มือที่ยังไม่มีชื่อ';
+const LEVELS = [
+  {n:1, en:'Preliminary', tests:['T2023 Preliminary 1','T2023 Preliminary 2','T2023 Preliminary 3']},
+  {n:2, en:'Novice', tests:['T2023 Novice 1','T2023 Novice 2','T2023 Novice 3']},
+  {n:3, en:'Elementary', tests:['T2023 Elementary 1','T2023 Elementary 2','T2023 Elementary Freestyle']},
+  {n:4, en:'Medium', tests:['FEI Juniors Preliminary','FEI Juniors Team','T2023 Medium Freestyle']},
+  {n:5, en:'Advance / Prix St. Georges', tests:['FEI Juniors Individual 2022','FEI Prix St. Georges','Prix St. Georges Freestyle (Young Riders Freestyle 2022)']}
+];
+const AGES = [['Children',0,14,'อายุไม่เกิน 14 ปี'],['Junior',14,18,'อายุ 14–18 ปี'],['Young Rider',16,21,'อายุ 16–21 ปี'],['Senior',16,99,'อายุ 16 ปีขึ้นไป']];
+const MAXFILE = 1.5e6;
+const isoD = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const lv = n => LEVELS.find(l => l.n === Number(n));
+const classList = b => (b.classes = b.classes || []);
+const entryCfg = b => (b.entry = b.entry || {deadline:'', fee:''});
+const numOf = x => { const s = String(x ?? '').replace(/[,\s]/g, ''); const n = Number(s); return s !== '' && isFinite(n) ? n : null; };
+function eventDays(b){
+  const r = b.values.event_dates; if (!r || !r.from) return [];
+  const out = [], d = new Date(r.from + 'T00:00:00'), e = new Date((r.to || r.from) + 'T00:00:00');
+  while (d <= e && out.length < 14) { out.push(isoD(d)); d.setDate(d.getDate() + 1); }
+  return out;
+}
+function coded(b){
+  const seen = {};
+  return classList(b).map((c, i) => ({c, i})).sort((x, y) => (x.c.date || '9').localeCompare(y.c.date || '9') || x.i - y.i)
+    .map(({c, i}) => Object.assign({code: c.level ? `D${c.level}/${seen[c.level] = (seen[c.level] || 0) + 1}` : '', idx:i}, c));
+}
+const GCOLS = ['name', 'fid', 'yob', 'cat', 'horse', 'pass', 'hage'];
+const newRider = base => Object.assign({id:rid('r'), name:'', fid:'', yob:'', cat:'', horse:'', pass:'', hage:'', cls:{}}, base || {});
+const rowEmpty = r => !r.name.trim() && !r.horse.trim() && !String(r.yob).trim() && !Object.values(r.cls).some(Boolean);
+const eventYear = b => { const s = startMs(b); return new Date(s === null ? now() : s).getFullYear(); };
+const yobCE = r => { const y = Number(String(r.yob).trim()); return y > 2400 ? y - 543 : y; };
+function ageOf(b, r){ const y = yobCE(r); return y > 1900 && y <= eventYear(b) ? eventYear(b) - y : null; }
+function catOk(b, r){ const a = ageOf(b, r), c = AGES.find(x => x[0] === r.cat); return a === null || !c ? null : a >= c[1] && a <= c[2]; }
+const normCat = x => { const v = String(x || '').trim().toLowerCase(); if (!v) return ''; const hit = AGES.find(a => a[0].toLowerCase() === v) || AGES.find(a => a[0].toLowerCase().startsWith(v.slice(0, 3))); return hit ? hit[0] : ''; };
+const riderKey = r => (r.fid.trim() || r.name.trim()).toLowerCase();
+function apHorses(ap){
+  const m = new Map();
+  ap.riders.forEach(r => { const n = r.horse.trim(); if (n && !m.has(n)) m.set(n, r.pass.trim()); });
+  return [...m].map(([name, pass]) => ({name, pass}));
+}
+function apTotals(b, ap){
+  const cls = coded(b), fee = id => numOf((cls.find(c => c.id === id) || {}).fee) || 0, v = b.values;
+  const rows = ap.riders.filter(r => !rowEmpty(r));
+  const perRider = ap.riders.map(r => Object.keys(r.cls).filter(k => r.cls[k]).reduce((a, k) => a + fee(k), 0));
+  const entries = ap.riders.reduce((a, r) => a + Object.values(r.cls).filter(Boolean).length, 0);
+  const rate = t => numOf(t === 'ชั่วคราว' ? v.fee_temp : v.fee_perm) || 0;
+  const stable = apHorses(ap).map(h => {
+    const s = ap.stable[h.name] || {}, d = s.on && s.in && s.out ? Math.round((Date.parse(s.out) - Date.parse(s.in)) / DAY) + 1 : 0;
+    return {h, s, days:d > 0 ? d : 0, cost:d > 0 ? d * rate(s.type) : 0};
+  });
+  const tack = (numOf(ap.tack) || 0) * (numOf(v.fee_tack) || 0);
+  const classFee = perRider.reduce((a, x) => a + x, 0), stableFee = stable.reduce((a, x) => a + x.cost, 0);
+  return {perRider, entries, stable, tack, classFee, stableFee, total:classFee + stableFee + tack,
+    pairs:rows.length, riders:new Set(rows.filter(r => riderKey(r)).map(riderKey)).size, horses:apHorses(ap).length};
+}
+const entryNotYet = b => { const o = entryCfg(b).opens; return !!o && now() < new Date(o + 'T00:00:00').getTime(); };
+const entryOpen = b => { const d = entryCfg(b).deadline; return !entryNotYet(b) && (!d || now() <= new Date(d + 'T23:59:59').getTime()); };
+const baht = n => td(fmtMoney(String(n))) + ' บาท';
+const arrival = b => { const e = entryCfg(b); if (e.stallIn && e.stallOut) return {in:e.stallIn, out:e.stallOut}; const days = eventDays(b); return days.length ? {in:isoD(new Date(Date.parse(days[0] + 'T00:00:00') - DAY)), out:days[days.length - 1]} : {in:'', out:''}; };
+function gridRow(b, ap, r, i, cls, open){
+  const dis = open ? '' : ' disabled', prev = ap.riders[i - 1];
+  const same = prev && r.name.trim() && riderKey(prev) === riderKey(r);
+  const cell = (k, w, ph = '', extra = '') => `<td class="w-${k}"><input class="inp" data-rr="${i}" data-rk="${k}" value="${esc(r[k] ?? '')}" placeholder="${esc(ph)}"${extra}${dis}></td>`;
+  return `<tr data-row="${i}"${same ? ' class="same"' : ''}><td class="sk0">${td(i + 1)}</td>
+    <td class="sk1 w-name"><input class="inp" data-rr="${i}" data-rk="name" value="${esc(r.name)}" placeholder="${i === 0 ? 'วางจาก Excel ได้' : ''}"${dis}></td>
+    ${cell('fid', 0)}${cell('yob', 0, 'ค.ศ.', ' inputmode="numeric"')}<td class="num" data-age="${i}"></td>
+    <td class="w-cat"><select class="inp" data-rr="${i}" data-rk="cat"${dis}><option value=""></option>${AGES.map(a => `<option${a[0] === r.cat ? ' selected' : ''}>${a[0]}</option>`).join('')}</select><span data-ok="${i}"></span></td>
+    ${cell('horse', 0)}${cell('pass', 0)}${cell('hage', 0, '', ' inputmode="numeric"')}
+    ${cls.map(c => `<td class="cc"><input type="checkbox" data-rc="${i}" data-cid="${c.id}" aria-label="${esc(c.code)} แถว ${i + 1}"${r.cls[c.id] ? ' checked' : ''}${dis}></td>`).join('')}
+    <td class="num" data-n="${i}"></td><td class="num" data-fee="${i}"></td>
+    <td class="row-acts" style="flex-wrap:nowrap">${open ? `<button type="button" class="add" data-ap-dup="${i}" title="เพิ่มม้าอีกตัวให้นักกีฬาคนนี้">+ม้า</button><button type="button" class="rm" data-ap-rm="${i}" aria-label="ลบแถว ${i + 1}">×</button>` : ''}</td></tr>`;
+}
+function stableHtml(b, ap, t, open){
+  const v = b.values, st = ap.stall, on = t.stable.filter(x => x.s.on).length, dis = open ? '' : ' disabled';
+  if (!t.stable.length) return '<p class="hint">กรอกชื่อม้าในตารางด้านบนก่อน รายชื่อม้าจะขึ้นที่นี่ให้เลือกจองคอก</p>';
+  return `<div class="row-acts" style="margin-bottom:10px"><span class="hint">ตั้งค่าทีเดียวทุกตัว:</span>
+      <select class="inp" data-stall="type" style="width:auto"${dis}>${['ถาวร', 'ชั่วคราว'].map(o => `<option${st.type === o ? ' selected' : ''}>${o}</option>`).join('')}</select>
+      <input class="inp" type="date" data-stall="in" value="${esc(st.in || arrival(b).in)}" style="width:auto"${dis}><span>ถึง</span><input class="inp" type="date" data-stall="out" value="${esc(st.out || arrival(b).out)}" style="width:auto"${dis}>
+      <button type="button" class="btn" data-do="ap-stall-all"${dis}>จองคอกให้ม้าทุกตัว (${td(t.stable.length)})</button>${on ? `<button type="button" class="add" data-do="ap-stall-none"${dis}>ยกเลิกทั้งหมด</button>` : ''}</div>
+    <div class="tbl-wrap"><table class="cls-tbl"><thead><tr><th>จอง</th><th>ม้า</th><th>ประเภท</th><th>วันเข้า</th><th>วันออก</th><th>Microchip</th><th>วัน</th><th>ค่าคอก</th></tr></thead><tbody>${t.stable.map(x => {
+      const d2 = x.s.on && open ? '' : ' disabled', n = esc(x.h.name);
+      return `<tr><td><input type="checkbox" data-st="${n}" data-sk="on"${x.s.on ? ' checked' : ''}${dis}></td><td>${n}<br><small class="muted">${esc(x.h.pass)}</small></td>
+        <td><select class="inp" data-st="${n}" data-sk="type"${d2}>${['ถาวร', 'ชั่วคราว'].map(o => `<option${(x.s.type || 'ถาวร') === o ? ' selected' : ''}>${o}</option>`).join('')}</select></td>
+        <td><input class="inp" type="date" data-st="${n}" data-sk="in" value="${esc(x.s.in || '')}"${d2}></td><td><input class="inp" type="date" data-st="${n}" data-sk="out" value="${esc(x.s.out || '')}"${d2}></td>
+        <td><input class="inp" data-st="${n}" data-sk="chip" value="${esc(x.s.chip || '')}"${d2}></td><td class="num">${x.days ? td(x.days) : '—'}</td><td class="num">${x.cost ? td(fmtMoney(String(x.cost))) : '—'}</td></tr>`;
+    }).join('')}</tbody></table></div>
+    <p class="hint" style="margin:8px 0 0">${(() => { const w = entryCfg(b), cap = numOf(w.stalls); return `${cap ? `คอกที่รับได้ ${td(cap)} คอก (เหลือ ${td(Math.max(0, cap - (b.stallsBooked || 0)))}) · ` : ''}${w.stallIn && w.stallOut ? `เข้าได้ ${td(fmtDate(w.stallIn))} ออกได้ถึง ${td(fmtDate(w.stallOut))} · ` : ''}`; })()}ค่าคอกถาวร ${v.fee_perm ? baht(numOf(v.fee_perm)) : '—'}/วัน · ชั่วคราว ${v.fee_temp ? baht(numOf(v.fee_temp)) : '—'}/วัน${v.booking_deadline ? ` · จองภายใน ${td(fmtDT(v.booking_deadline))}` : ''}</p>`;
+}
+function barHtml(t, open){
+  return `<span><b>นักกีฬา ${td(t.riders)} คน · ม้า ${td(t.horses)} ตัว · ${td(t.pairs)} คู่ · สมัคร ${td(t.entries)} คลาส</b><br><span class="hint">ค่าสมัคร ${baht(t.classFee)} · ค่าคอก ${baht(t.stableFee)} · ห้องเก็บอุปกรณ์ ${baht(t.tack)}</span></span>
+    <span class="row-acts"><b style="font-size:18px">รวม ${baht(t.total)}</b><button type="button" class="btn primary" data-do="ap-submit"${open ? '' : ' disabled'}>ส่งใบสมัคร</button></span>`;
+}
+function apPasteRows(b, text, row, col){
+  const ap = apDraft(b), lines = text.replace(/\r/g, '').split('\n');
+  while (lines.length && !lines[lines.length - 1].trim()) lines.pop();
+  lines.forEach((line, k) => {
+    const cells = line.split('\t'), i = row + k;
+    while (ap.riders.length <= i) ap.riders.push(newRider());
+    cells.forEach((val, j) => { const key = GCOLS[col + j]; if (key) ap.riders[i][key] = key === 'cat' ? normCat(val) : val.trim(); });
+  });
+  return lines.length;
+}
+function entryPayload(b, ap){
+  const t = apTotals(b, ap), rows = ap.riders.filter(r => !rowEmpty(r));
+  return {t, entry:{at:now(), club:ap.club.trim(), contact:(ap.contact || '').trim(), email:(ap.email || '').trim(), phone:(ap.phone || '').trim(),
+    riders:rows.map(r => Object.assign({}, r, {yob:yobCE(r), age:ageOf(b, r), cls:Object.keys(r.cls).filter(k => r.cls[k])})),
+    stable:t.stable.filter(x => x.s.on).map(x => ({name:x.h.name, pass:x.h.pass, chip:x.s.chip || '', type:x.s.type || 'ถาวร', in:x.s.in, out:x.s.out, days:x.days, cost:x.cost})),
+    tack:numOf(ap.tack) || 0, fees:{classes:t.classFee, stable:t.stableFee, tack:t.tack, total:t.total, entries:t.entries}, slip:ap.slip || null}};
+}
+
+function apDraft(b){
+  if (!S.ap || S.ap.book !== b.id) S.ap = {book:b.id, club:'', contact:'', email:'', phone:'', riders:[1, 2, 3, 4, 5].map(() => newRider()), stable:{}, stall:{type:'ถาวร', in:'', out:''}, tack:'', slip:null};
+  if (!S.ap.stall) S.ap.stall = {type:'ถาวร', in:'', out:''};
+  return S.ap;
+}
+function renderApply(focus){
+  const el = document.getElementById('apply'), b = applyBook();
+  if (!b) { el.innerHTML = `<div class="panel empty">${S.entryErr ? esc(S.entryErr) : 'กำลังโหลดข้อมูลรายการ…'}</div>`; return; }
+  const v = b.values, cls = coded(b), e = entryCfg(b), open = entryOpen(b), dates = v.event_dates && v.event_dates.from ? td(fmtRange(v.event_dates)) : '—';
+  const head = `<div><div class="eyebrow">ใบสมัครเข้าร่วมการแข่งขันออนไลน์ · Dressage</div><h1>${esc(eventName(b))}</h1>
+    <p class="lead">${dates} · ${esc(v.venue || '—')}${e.deadline ? ` · ปิดรับสมัคร ${td(fmtDate(e.deadline))}` : ''}</p></div>`;
+  if (S.apDone && S.apDone.book === b.id) {
+    el.innerHTML = `${head}<div class="panel" style="text-align:center"><h2>ส่งใบสมัครแล้ว</h2><p class="lead" style="margin:0 auto">เลขที่ใบสมัคร <b>${esc(S.apDone.no)}</b> · ${td(S.apDone.pairs || 0)} คู่ · ยอดชำระ <b>${baht(S.apDone.total)}</b></p>
+      <p class="hint">จดเลขที่ใบสมัครไว้ใช้อ้างอิงตอนโอนเงินและติดต่อผู้จัด ผู้จัดการแข่งขันและ TEF เห็นใบสมัครนี้แล้ว</p>
+      <div class="row-acts" style="justify-content:center"><button type="button" class="btn primary" data-do="ap-new">สมัครเพิ่มอีกชุด</button></div></div>`;
+    return;
+  }
+  if (!cls.length) { el.innerHTML = `${head}<div class="panel empty">รายการนี้ยังไม่มีคลาสให้สมัคร</div>`; return; }
+  const ap = apDraft(b), t = apTotals(b, ap), dis = open ? '' : ' disabled';
+  const inp = (attrs, val, type = 'text') => `<input class="inp" type="${type}" ${attrs} value="${esc(val ?? '')}"${dis}>`;
+  const days = [];
+  cls.forEach(c => { const last = days[days.length - 1]; if (last && last.d === c.date) last.n++; else days.push({d:c.date, n:1}); });
+  const short = c => { const l = lv(c.level); return l ? (l.n === 5 ? 'Adv/PSG' : l.en.slice(0, l.n === 1 ? 6 : 10)) : ''; };
+  el.innerHTML = `${head}
+    ${open ? '' : `<div class="flash">${entryNotYet(b) ? `ยังไม่เปิดรับสมัคร เปิดวันที่ ${td(fmtDate(e.opens))}` : `ปิดรับสมัครแล้วเมื่อ ${td(fmtDate(e.deadline))}`}</div>`}
+    ${S.apErr && S.apErr.length ? `<div class="flash" id="ap-err"><b>ยังส่งไม่ได้ (${td(S.apErr.length)} จุด)</b><br>${S.apErr.slice(0, 12).map(esc).join('<br>')}${S.apErr.length > 12 ? '<br>…' : ''}</div>` : ''}
+    <div class="panel"><h3>ชมรม / สโมสร และผู้ติดต่อ</h3><div class="ap-grid" style="margin-top:10px">
+      <label>ชมรม/สโมสร (Club)${inp('data-ap="club" list="clubs" placeholder="พิมพ์ชื่อสโมสร แล้วเลือกจากรายการ"', ap.club)}</label><label>ผู้ติดต่อ (Contact person)${inp('data-ap="contact"', ap.contact)}</label>
+      <label>อีเมล (Email)${inp('data-ap="email"', ap.email, 'email')}</label><label>โทรศัพท์ (Mobile)${inp('data-ap="phone" inputmode="tel"', ap.phone)}</label></div></div>
+    <div class="panel"><div class="head-row"><h3 style="margin:0">นักกีฬาและม้า</h3>${open ? `<div class="row-acts">
+        <button type="button" class="btn" data-do="ap-paste">วางรายชื่อจาก Excel</button><button type="button" class="add" data-do="ap-add" data-arg="1">+ 1 แถว</button><button type="button" class="add" data-do="ap-add" data-arg="5">+ 5 แถว</button><button type="button" class="add" data-do="ap-clean">ลบแถวว่าง</button></div>` : ''}</div>
+      <p class="hint" style="margin:6px 0 10px">1 แถว = นักกีฬา 1 คน + ม้า 1 ตัว · ขี่หลายม้ากด <b>+ม้า</b> ที่แถวนั้น · คัดลอกจาก Excel (ชื่อ · TEF/FEI ID · ปีเกิด · รุ่น · ม้า · Passport · อายุม้า) แล้วกด Ctrl+V ที่ช่องไหนก็ได้ · Enter ลงแถวถัดไป · ติ๊กหัวคอลัมน์คลาสเพื่อเลือกทุกคน</p>
+      <div class="tbl-wrap grid-wrap"><table class="egrid"><thead>
+        <tr><th rowspan="2" class="sk0">#</th><th rowspan="2" class="sk1">ชื่อ-สกุลนักกีฬา</th><th rowspan="2">TEF/FEI ID</th><th rowspan="2">ปีเกิด</th><th rowspan="2">อายุ</th><th rowspan="2">รุ่น</th><th rowspan="2">ชื่อม้า</th><th rowspan="2">Passport</th><th rowspan="2">อายุม้า</th>
+          ${days.map(d => `<th colspan="${d.n}" class="dayh">${d.d ? fmtD(Date.parse(d.d + 'T00:00:00')) : '—'}</th>`).join('')}<th rowspan="2">คลาส</th><th rowspan="2">ค่าสมัคร</th><th rowspan="2"></th></tr>
+        <tr>${cls.map(c => `<th class="ch" title="${esc(`${c.code} · ${lv(c.level) ? lv(c.level).en : ''} · ${c.test || ''} · ${fmtMoney(String(numOf(c.fee) || 0))} บาท`)}"><label><input type="checkbox" data-colall="${c.id}"${dis}>${esc(c.code)}<small>${esc(short(c))}<br>${td(fmtMoney(String(numOf(c.fee) || 0)))}</small></label></th>`).join('')}</tr>
+      </thead><tbody>${ap.riders.map((r, i) => gridRow(b, ap, r, i, cls, open)).join('')}</tbody></table></div></div>
+    <div class="panel"><h3>จองคอกม้า</h3><div id="ap-stable" style="margin-top:8px">${stableHtml(b, ap, t, open)}</div>
+      <label class="ap-lab" style="max-width:280px;margin-top:10px">ห้องเก็บอุปกรณ์ (จำนวนห้อง · ${v.fee_tack ? baht(numOf(v.fee_tack)) : '—'}/งาน)${inp('data-ap="tack" inputmode="numeric"', ap.tack)}</label></div>
+    <div class="panel"><h3>ชำระเงิน</h3><p class="hint" style="margin:6px 0">โอนเข้า ${esc(v.bank || '—')} ชื่อบัญชี ${esc(v.account_name || '—')} เลขที่ ${esc(v.account_no || '—')} แล้วแนบหลักฐานการโอน</p>
+      <div class="row-acts">${open ? `<button type="button" class="btn" data-do="ap-slip">${ap.slip ? 'เปลี่ยนไฟล์หลักฐานการโอน' : 'แนบหลักฐานการโอน (ไม่บังคับ)'}</button>` : ''}${ap.slip ? `<span class="okc">แนบแล้ว: ${esc(ap.slip.name)}</span>` : ''}</div></div>
+    <div class="ap-bar" id="ap-bar">${barHtml(t, open)}</div>`;
+  apRefresh();
+  if (focus) { const f = el.querySelector(`[data-rr="${focus.row}"][data-rk="${focus.key}"]`); if (f) { f.focus(); if (f.select) f.select(); } }
+}
+function apRefresh(){
+  const b = applyBook(); if (!b) return;
+  const ap = apDraft(b), t = apTotals(b, ap), el = document.getElementById('apply'), open = entryOpen(b);
+  const set = (sel, txt) => { const x = el.querySelector(sel); if (x) x.textContent = txt; };
+  ap.riders.forEach((r, i) => {
+    const a = ageOf(b, r), ok = catOk(b, r), n = Object.values(r.cls).filter(Boolean).length, prev = ap.riders[i - 1];
+    set(`[data-age="${i}"]`, a === null ? '' : td(a));
+    const okEl = el.querySelector(`[data-ok="${i}"]`); if (okEl) { okEl.className = ok === false ? 'late' : ok ? 'okc' : ''; okEl.textContent = ok === false ? ' ไม่ตรงรุ่น' : ok ? ' ✓' : ''; }
+    set(`[data-n="${i}"]`, n ? td(n) : ''); set(`[data-fee="${i}"]`, t.perRider[i] ? td(fmtMoney(String(t.perRider[i]))) : '');
+    const tr = el.querySelector(`tr[data-row="${i}"]`); if (tr) tr.classList.toggle('same', !!(prev && r.name.trim() && riderKey(prev) === riderKey(r)));
+  });
+  const stEl = document.getElementById('ap-stable'), sig = t.stable.map(x => x.h.name + (x.s.on ? '1' : '0') + x.days).join('|');
+  if (stEl && stEl.dataset.sig !== sig && !stEl.contains(document.activeElement)) { stEl.innerHTML = stableHtml(b, ap, t, open); stEl.dataset.sig = sig; }
+  const bar = document.getElementById('ap-bar'); if (bar) bar.innerHTML = barHtml(t, open);
+}
+function apSet(t){
+  const b = applyBook(); if (!b || !entryOpen(b)) return false;
+  const ap = apDraft(b);
+  if (t.dataset.ap) ap[t.dataset.ap] = t.value;
+  else if (t.dataset.rk) { const r = ap.riders[+t.dataset.rr]; if (r) r[t.dataset.rk] = t.value; }
+  else if (t.dataset.rc) { const r = ap.riders[+t.dataset.rc]; if (r) r.cls[t.dataset.cid] = t.checked; }
+  else if (t.dataset.stall) ap.stall[t.dataset.stall] = t.value;
+  else if (t.dataset.st) {
+    const s = (ap.stable[t.dataset.st] = ap.stable[t.dataset.st] || {});
+    s[t.dataset.sk] = t.type === 'checkbox' ? t.checked : t.value;
+    if (t.dataset.sk === 'on' && t.checked) { const a = arrival(b); s.in = s.in || ap.stall.in || a.in; s.out = s.out || ap.stall.out || a.out; s.type = s.type || ap.stall.type || 'ถาวร'; }
+  } else return false;
+  return true;
+}
+function apPasteDialog(){
+  const b = applyBook(); if (!b) return;
+  const f = document.getElementById('dlg-form');
+  f.innerHTML = `<h3>วางรายชื่อจาก Excel</h3><p class="hint" style="margin:0">คัดลอกคอลัมน์ตามลำดับ: ชื่อ-สกุล · TEF/FEI ID · ปีเกิด · รุ่น · ชื่อม้า · Passport · อายุม้า (คอลัมน์ท้ายเว้นได้) คนที่ขี่หลายม้าให้มีหลายบรรทัด</p>
+    <textarea class="inp" name="rows" rows="9" placeholder="ด.ญ.ตัวอย่าง ใจดี&#9;TH12345&#9;2012&#9;Children&#9;Bella&#9;TH-H001&#9;12"></textarea>
+    <div class="dlg-acts"><button type="button" class="btn" id="p-cancel">ยกเลิก</button><button type="submit" class="btn primary">เพิ่มลงตาราง</button></div>`;
+  document.getElementById('p-cancel').onclick = () => dlg.close();
+  f.onsubmit = e => {
+    e.preventDefault(); const txt = f.rows.value; if (!txt.trim()) return; dlg.close();
+    const ap = apDraft(b), start = ap.riders.findIndex(rowEmpty), n = apPasteRows(b, txt, start < 0 ? ap.riders.length : start, 0);
+    save(); renderApply();
+    const bar = document.getElementById('ap-bar'); if (bar) bar.insertAdjacentHTML('afterbegin', `<span class="okc">เพิ่ม ${td(n)} แถวแล้ว</span>`);
+  };
+  dlg.showModal();
+}
+async function apSubmit(){
+  if (S.apBusy) return;
+  const b = applyBook(), ap = apDraft(b), t = apTotals(b, ap), errs = [], bad = [];
+  if (!entryOpen(b)) errs.push('ปิดรับสมัครแล้ว');
+  if (!ap.club.trim()) errs.push('กรอกชื่อชมรม/สโมสร');
+  if (!ap.contact.trim()) errs.push('กรอกชื่อผู้ติดต่อ');
+  if (!/^\S+@\S+\.\S+$/.test(ap.email.trim())) errs.push('กรอกอีเมลผู้ติดต่อให้ถูกต้อง');
+  const rows = ap.riders.map((r, i) => ({r, i})).filter(x => !rowEmpty(x.r));
+  if (!rows.length) errs.push('ยังไม่มีนักกีฬาในตาราง');
+  rows.forEach(({r, i}) => {
+    const n = `แถว ${td(i + 1)}:`, miss = (k, m) => { errs.push(`${n} ${m}`); bad.push([i, k]); };
+    if (!r.name.trim()) miss('name', 'ชื่อนักกีฬา');
+    if (ageOf(b, r) === null) miss('yob', 'ปีเกิด (ค.ศ. 4 หลัก)');
+    if (!r.cat) miss('cat', 'เลือกรุ่นอายุ'); else if (catOk(b, r) === false) miss('cat', `อายุ ${td(ageOf(b, r))} ปี ไม่ตรงรุ่น ${r.cat}`);
+    if (!r.horse.trim()) miss('horse', 'ชื่อม้า');
+    if (!Object.values(r.cls).some(Boolean)) { errs.push(`${n} เลือกคลาสอย่างน้อย 1 คลาส`); }
+  });
+  const win = entryCfg(b);
+  t.stable.forEach(x => {
+    if (x.s.on && !x.days) errs.push(`คอกม้า ${x.h.name}: ใส่วันเข้า-ออกให้ถูกต้อง`);
+    else if (x.s.on && win.stallIn && win.stallOut && (x.s.in < win.stallIn || x.s.out > win.stallOut)) errs.push(`คอกม้า ${x.h.name}: เข้าได้ตั้งแต่ ${fmtDate(win.stallIn)} ออกได้ถึง ${fmtDate(win.stallOut)} เท่านั้น`);
+  });
+  const cap = numOf(win.stalls), left = cap === null || cap <= 0 ? null : cap - (b.stallsBooked || 0);
+  const want = t.stable.filter(x => x.s.on).length;
+  if (left !== null && want > left) errs.push(`คอกม้าเหลือ ${Math.max(0, left)} คอก แต่คุณจอง ${want} คอก`);
+  S.apErr = errs;
+  if (errs.length) {
+    renderApply();
+    bad.forEach(([i, k]) => { const x = document.querySelector(`#apply [data-rr="${i}"][data-rk="${k}"]`); if (x) x.classList.add('bad'); });
+    const e = document.getElementById('ap-err'); if (e) e.scrollIntoView({block:'center', behavior:'smooth'});
+    return;
+  }
+  const pk = entryPayload(b, ap), entry = pk.entry;
+  {
+    if (!sb) { S.apErr = ['ต่อเซิร์ฟเวอร์ไม่ได้ ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่']; renderApply(); return; }
+    S.apBusy = true; renderApply();
+    let res = null, err = null;
+    try { const r = await sb.rpc('entry_submit', {p_book:b.id, p_data:entry, p_source:'online'}); res = r.data; err = r.error; } catch (e2) { err = e2; }
+    S.apBusy = false;
+    if (err || !res || !res.ok) {
+      S.apErr = [(err && err.message) || 'ส่งใบสมัครไม่สำเร็จ ลองใหม่อีกครั้ง'];
+      renderApply(); const x = document.getElementById('ap-err'); if (x) x.scrollIntoView({block:'center', behavior:'smooth'});
+      return;
+    }
+    try { localStorage.removeItem(DRAFT_KEY); } catch (e3) { /* ignore */ }
+    S.apDone = {book:b.id, no:res.no, total:t.total, pairs:t.pairs}; S.ap = null; S.apErr = null;
+    renderApply(); window.scrollTo({top:0, behavior:'smooth'});
+    return;
+  }
+}
+
+/* ===== หน้าจอและอีเวนต์ ===== */
+const renderAll = () => renderApply();
+const apEl = document.getElementById('apply');
+document.getElementById('clubs').innerHTML = clubList();
+apEl.addEventListener('input', e => { if (apSet(e.target)) { save(); apRefresh(); } });
+apEl.addEventListener('change', e => {
+  const t = e.target, b = applyBook(); if (!b) return;
+  if (t.dataset.colall) {
+    if (!entryOpen(b)) return;
+    const ap = apDraft(b), target = ap.riders.some(r => !rowEmpty(r)) ? ap.riders.map((r, i) => [r, i]).filter(([r]) => r.name.trim() || r.horse.trim()) : ap.riders.map((r, i) => [r, i]);
+    target.forEach(([r, i]) => { r.cls[t.dataset.colall] = t.checked; const x = apEl.querySelector(`[data-rc="${i}"][data-cid="${t.dataset.colall}"]`); if (x) x.checked = t.checked; });
+    save(); apRefresh(); return;
+  }
+  if (apSet(t)) { save(); if (t.dataset.st && t.dataset.sk === 'on') { const st = document.getElementById('ap-stable'); st.dataset.sig = ''; st.innerHTML = stableHtml(b, apDraft(b), apTotals(b, apDraft(b)), entryOpen(b)); } apRefresh(); }
+});
+apEl.addEventListener('keydown', e => {
+  const t = e.target; if (e.key !== 'Enter' || !t.dataset.rk || t.tagName === 'SELECT') return;
+  e.preventDefault();
+  const b = applyBook(), ap = apDraft(b), i = +t.dataset.rr + 1;
+  if (i >= ap.riders.length) { ap.riders.push(newRider()); save(); renderApply({row:i, key:t.dataset.rk}); return; }
+  const n = apEl.querySelector(`[data-rr="${i}"][data-rk="${t.dataset.rk}"]`); if (n) { n.focus(); if (n.select) n.select(); }
+});
+apEl.addEventListener('paste', e => {
+  const t = e.target; if (!t.dataset.rk) return;
+  const text = (e.clipboardData || window.clipboardData).getData('text');
+  if (!/[\t\n]/.test(text.trim())) return;
+  e.preventDefault();
+  const b = applyBook(); if (!b || !entryOpen(b)) return;
+  const n = apPasteRows(b, text, +t.dataset.rr, Math.max(0, GCOLS.indexOf(t.dataset.rk)));
+  save(); renderApply({row:+t.dataset.rr + n - 1, key:t.dataset.rk});
+});
+apEl.addEventListener('click', e => {
+  const rm = e.target.closest('[data-ap-rm],[data-ap-dup]');
+  if (rm) {
+    const b = applyBook(), ap = b && apDraft(b); if (!ap || !entryOpen(b)) return;
+    if (rm.dataset.apRm) { ap.riders.splice(+rm.dataset.apRm, 1); if (!ap.riders.length) ap.riders.push(newRider()); save(); renderApply(); }
+    else { const i = +rm.dataset.apDup, r = ap.riders[i]; ap.riders.splice(i + 1, 0, newRider({name:r.name, fid:r.fid, yob:r.yob, cat:r.cat})); save(); renderApply({row:i + 1, key:'horse'}); }
+    return;
+  }
+  const t = e.target.closest('[data-do]'); if (!t) return;
+  const d = t.dataset.do, arg = t.dataset.arg;
+  if (d === 'ap-new') { S.apDone = null; renderAll(); window.scrollTo(0, 0); }
+  else if (d === 'ap-add') { const ab = applyBook(); if (ab && entryOpen(ab)) { const ap = apDraft(ab), at = ap.riders.length; for (let k = 0; k < (Number(arg) || 1); k++) ap.riders.push(newRider()); save(); renderApply({row:at, key:'name'}); } }
+  else if (d === 'ap-paste') apPasteDialog();
+  else if (d === 'ap-clean') { const ab = applyBook(); if (ab) { const ap = apDraft(ab); ap.riders = ap.riders.filter(r => !rowEmpty(r)); if (!ap.riders.length) ap.riders.push(newRider()); save(); renderApply(); } }
+  else if (d === 'ap-stall-all' || d === 'ap-stall-none') { const ab = applyBook(); if (ab && entryOpen(ab)) { const ap = apDraft(ab), a = arrival(ab); apHorses(ap).forEach(h => { const s0 = (ap.stable[h.name] = ap.stable[h.name] || {}); if (d === 'ap-stall-none') s0.on = false; else Object.assign(s0, {on:true, type:ap.stall.type || 'ถาวร', in:ap.stall.in || a.in, out:ap.stall.out || a.out}); }); save(); const st = document.getElementById('ap-stable'); st.dataset.sig = ''; st.innerHTML = stableHtml(ab, ap, apTotals(ab, ap), true); apRefresh(); } }
+  else if (d === 'ap-slip') document.getElementById('slip-file').click();
+  else if (d === 'ap-submit') apSubmit();
+});
+document.getElementById('slip-file').addEventListener('change', e => {
+  const f = e.target.files[0], b = applyBook(); e.target.value = ''; if (!f || !b) return;
+  const ap = apDraft(b), done = data => { ap.slip = {name:f.name, type:f.type, size:f.size, data}; if (!save()) { ap.slip.data = null; save(); } renderApply(); };
+  if (f.size > MAXFILE) { done(null); return; }
+  const fr = new FileReader(); fr.onload = () => done(fr.result); fr.readAsDataURL(f);
+});
+
+/* ===== เริ่มทำงาน: อ่านข้อมูลรายการจากคู่มือ (อ่านอย่างเดียว) ===== */
+try { const d = JSON.parse(localStorage.getItem(DRAFT_KEY)); if (d && d.book === ENTRY_ID) S.ap = d; } catch (e) { /* no saved draft */ }
+renderAll();
+(async () => {
+  if (!ENTRY_ID) S.entryErr = 'ลิงก์ไม่ครบ ต้องมีรหัสรายการต่อท้าย เช่น …/?e=b-xxxxxx';
+  else if (!sb) S.entryErr = 'ต่อเซิร์ฟเวอร์ไม่ได้ ตรวจสอบอินเทอร์เน็ตแล้วโหลดหน้านี้ใหม่';
+  else {
+    const {data, error} = await sb.rpc('entry_info', {p_book:ENTRY_ID});
+    if (error) S.entryErr = 'โหลดข้อมูลรายการไม่สำเร็จ: ' + error.message;
+    else if (!data) S.entryErr = 'ไม่พบรายการนี้ หรือยังไม่ได้ประกาศคู่มือ จึงยังไม่เปิดรับสมัคร';
+    else { S.book = bookFromInfo(data); document.title = `สมัครแข่งขันและจองคอก · ${eventName(S.book)}`; }
+  }
+  renderAll();
+})();
+})();
+</script>
+</body>
+</html>
