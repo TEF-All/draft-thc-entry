@@ -196,7 +196,7 @@ const ENTRY_ID = (new URLSearchParams(location.search).get('e') || '').replace(/
 const DRAFT_KEY = 'tef-entry-draft-' + ENTRY_ID;
 /* โหมดตัวอย่าง ?e=demo: ใช้ข้อมูลรายการสมมติในหน้านี้เลย ไม่เรียกฐานข้อมูล ไม่ส่งใบสมัคร ไม่เก็บร่าง (ไว้ให้ดูหน้าตาและลองกรอก) */
 const DEMO = ENTRY_ID === 'demo';
-const S = {book:null, ap:null, apDone:null, apErr:null, apBusy:false, entryErr:''};
+const S = {book:null, ap:null, apDone:null, apErr:null, apBusy:false, entryErr:'', slipLost:''};
 const applyBook = () => S.book;
 const dlg = document.getElementById('dlg');
 /* ร่างใบสมัครเก็บในเบราว์เซอร์นี้ (ไม่เก็บไฟล์สลิป) กันข้อมูลหายตอนรีเฟรช */
@@ -292,8 +292,11 @@ function apTotals(b, ap){
   return {perRider, entries, stable, tack, classFee, stableFee, total:classFee + stableFee + tack,
     pairs:rows.length, riders:new Set(rows.filter(r => riderKey(r)).map(riderKey)).size, horses:apHorses(ap).length};
 }
-const entryNotYet = b => { const o = entryCfg(b).opens; return !!o && now() < new Date(o + 'T00:00:00').getTime(); };
-const entryOpen = b => { const d = entryCfg(b).deadline; return !entryNotYet(b) && (!d || now() <= new Date(d + 'T23:59:59').getTime()); };
+/* วันเปิด/ปิดรับสมัครนับตามเวลาประเทศไทยเสมอ (ตรงกับเซิร์ฟเวอร์) ไม่ใช้เวลาเครื่องผู้ใช้ */
+const todayBKK = () => { const p = new Intl.DateTimeFormat('en-CA', {timeZone:'Asia/Bangkok', year:'numeric', month:'2-digit', day:'2-digit'}).formatToParts(new Date()), g = k => p.find(x => x.type === k).value; return `${g('year')}-${g('month')}-${g('day')}`; };
+const entryNotYet = b => { const o = entryCfg(b).opens; return !!o && todayBKK() < o; };
+const entryOpen = b => { const d = entryCfg(b).deadline; return !entryNotYet(b) && (!d || todayBKK() <= d); };
+const newCid = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 12);
 const baht = n => td(fmtMoney(String(n))) + ' บาท';
 const arrival = b => { const e = entryCfg(b); if (e.stallIn && e.stallOut) return {in:e.stallIn, out:e.stallOut}; const days = eventDays(b); return days.length ? {in:isoD(new Date(Date.parse(days[0] + 'T00:00:00') - DAY)), out:days[days.length - 1]} : {in:'', out:''}; };
 function gridRow(b, ap, r, i, cls, open){
@@ -344,11 +347,15 @@ function entryPayload(b, ap){
   return {t, entry:{at:now(), club:ap.club.trim(), contact:(ap.contact || '').trim(), email:(ap.email || '').trim(), phone:(ap.phone || '').trim(),
     riders:rows.map(r => Object.assign({}, r, {yob:yobCE(r), age:ageOf(b, r), cls:Object.keys(r.cls).filter(k => r.cls[k] && coded(b).some(c => c.id === k))})),
     stable:t.stable.filter(x => x.s.on).map(x => ({name:x.h.name, pass:x.h.pass, chip:x.s.chip || '', type:x.s.type || 'ถาวร', in:x.s.in, out:x.s.out, days:x.days, cost:x.cost})),
-    tack:numOf(ap.tack) || 0, fees:{classes:t.classFee, stable:t.stableFee, tack:t.tack, total:t.total, entries:t.entries}, slip:ap.slip || null}};
+    tack:numOf(ap.tack) || 0, fees:{classes:t.classFee, stable:t.stableFee, tack:t.tack, total:t.total, entries:t.entries}, slip:ap.slip || null, cid:ap.cid || undefined}};
 }
 
+async function reloadBook(){
+  if (DEMO || !sb || !ENTRY_ID) return;
+  try { const {data, error} = await sb.rpc('entry_info', {p_book:ENTRY_ID}); if (!error && data) S.book = bookFromInfo(data); } catch (e) { /* ใช้ข้อมูลเดิมต่อ */ }
+}
 function apDraft(b){
-  if (!S.ap || S.ap.book !== b.id) S.ap = {book:b.id, club:'', contact:'', email:'', phone:'', riders:[1, 2, 3, 4, 5].map(() => newRider()), stable:{}, stall:{type:'ถาวร', in:'', out:''}, tack:'', slip:null};
+  if (!S.ap || S.ap.book !== b.id) S.ap = {book:b.id, club:'', contact:'', email:'', phone:'', riders:[1, 2, 3, 4, 5].map(() => newRider()), stable:{}, stall:{type:'ถาวร', in:'', out:''}, tack:'', slip:null, cid:newCid()};
   if (!S.ap.stall) S.ap.stall = {type:'ถาวร', in:'', out:''};
   return S.ap;
 }
@@ -358,7 +365,7 @@ function renderApply(focus){
   const v = b.values, cls = coded(b), e = entryCfg(b), open = entryOpen(b), dates = v.event_dates && v.event_dates.from ? td(fmtRange(v.event_dates)) : '—';
   const demoBar = DEMO ? '<div class="flash"><b>หน้าตัวอย่าง</b> ข้อมูลรายการเป็นข้อมูลสมมติ ไม่ใช่รายการจริง · ลองกรอกและกดส่งได้ แต่ไม่มีการส่งหรือเก็บข้อมูลใดๆ</div>' : '';
   const head = `${demoBar}<div><div class="eyebrow">ใบสมัครเข้าร่วมการแข่งขันออนไลน์ · Dressage</div><h1>${esc(eventName(b))}</h1>
-    <p class="lead">${dates} · ${esc(v.venue || '—')}${e.deadline ? ` · ปิดรับสมัคร ${td(fmtDate(e.deadline))}` : ''}</p></div>`;
+    <p class="lead">${dates} · ${esc(v.venue || '—')}${e.deadline ? ` · ปิดรับสมัคร ${td(fmtDate(e.deadline))} (เวลาไทย)` : ''}${numOf(e.stalls) > 0 ? ` · คอกม้าเหลือ ${td(Math.max(0, numOf(e.stalls) - (b.stallsBooked || 0)))} จาก ${td(numOf(e.stalls))} คอก` : ''}</p></div>`;
   if (S.apDone && S.apDone.book === b.id) {
     el.innerHTML = `${head}<div class="panel" style="text-align:center"><h2>ส่งใบสมัครแล้ว</h2><p class="lead" style="margin:0 auto">เลขที่ใบสมัคร <b>${esc(S.apDone.no)}</b> · ${td(S.apDone.pairs || 0)} คู่ · ยอดชำระ <b>${baht(S.apDone.total)}</b></p>
       <p class="hint">${DEMO ? 'นี่คือหน้าตัวอย่าง ไม่ได้ส่งใบสมัครจริง ไม่มีใครได้รับข้อมูลนี้' : 'จดเลขที่ใบสมัครไว้ใช้อ้างอิงตอนโอนเงินและติดต่อผู้จัด ผู้จัดการแข่งขันและ TEF เห็นใบสมัครนี้แล้ว'}</p>
@@ -388,7 +395,7 @@ function renderApply(focus){
     <div class="panel"><h3>จองคอกม้า</h3><div id="ap-stable" style="margin-top:8px">${stableHtml(b, ap, t, open)}</div>
       <label class="ap-lab" style="max-width:280px;margin-top:10px">ห้องเก็บอุปกรณ์ (จำนวนห้อง · ${v.fee_tack ? baht(numOf(v.fee_tack)) : '—'}/งาน)${inp('data-ap="tack" inputmode="numeric"', ap.tack)}</label></div>
     <div class="panel"><h3>ชำระเงิน</h3><p class="hint" style="margin:6px 0">โอนเข้า ${esc(v.bank || '—')} ชื่อบัญชี ${esc(v.account_name || '—')} เลขที่ ${esc(v.account_no || '—')} แล้วแนบหลักฐานการโอน</p>
-      <div class="row-acts">${open ? `<button type="button" class="btn" data-do="ap-slip">${ap.slip ? 'เปลี่ยนไฟล์หลักฐานการโอน' : 'แนบหลักฐานการโอน (ไม่บังคับ)'}</button>` : ''}${ap.slip ? `<span class="okc">แนบแล้ว: ${esc(ap.slip.name)}</span>` : ''}</div></div>
+      <div class="row-acts">${open ? `<button type="button" class="btn" data-do="ap-slip">${ap.slip ? 'เปลี่ยนไฟล์หลักฐานการโอน' : 'แนบหลักฐานการโอน (ไม่บังคับ)'}</button>` : ''}${ap.slip ? `<span class="okc">แนบแล้ว: ${esc(ap.slip.name)}</span>` : ''}</div>${S.slipLost ? `<div class="flash" style="margin-top:8px">ไฟล์หลักฐานการโอน “${esc(S.slipLost)}” ที่แนบไว้ก่อนรีเฟรชหน้าถูกล้างแล้ว (ร่างเก็บเฉพาะข้อความ ไม่เก็บไฟล์) กรุณากดแนบใหม่ หรือส่งโดยไม่แนบแล้วส่งหลักฐานให้ผู้จัดภายหลัง</div>` : ''}</div>
     <div class="ap-bar" id="ap-bar">${barHtml(t, open)}</div>`;
   apRefresh();
   if (focus) { const f = el.querySelector(`[data-rr="${focus.row}"][data-rk="${focus.key}"]`); if (f) { f.focus(); if (f.select) f.select(); } }
@@ -446,6 +453,7 @@ async function apSubmit(){
   if (!/^\S+@\S+\.\S+$/.test(ap.email.trim())) errs.push('กรอกอีเมลผู้ติดต่อให้ถูกต้อง');
   const rows = ap.riders.map((r, i) => ({r, i})).filter(x => !rowEmpty(x.r));
   if (!rows.length) errs.push('ยังไม่มีนักกีฬาในตาราง');
+  if ((numOf(ap.tack) || 0) < 0) errs.push('จำนวนห้องเก็บอุปกรณ์ต้องเป็นตัวเลขตั้งแต่ 0 ขึ้นไป');
   rows.forEach(({r, i}) => {
     const n = `แถว ${td(i + 1)}:`, miss = (k, m) => { errs.push(`${n} ${m}`); bad.push([i, k]); };
     if (!r.name.trim()) miss('name', 'ชื่อนักกีฬา');
@@ -454,6 +462,13 @@ async function apSubmit(){
     if (!r.horse.trim()) miss('horse', 'ชื่อม้า');
     if (!Object.values(r.cls).some(Boolean)) { errs.push(`${n} เลือกคลาสอย่างน้อย 1 คลาส`); }
   });
+  /* ม้า 1 ตัวสมัครคลาสเดียวกันได้ครั้งเดียว (แถวซ้ำ/ขี่สองคน = ลงสนามซ้ำในคลาสเดียวกัน) · ชื่อเดียวกันแต่ Passport ต่างกัน (ทั้งคู่กรอก) ถือเป็นม้าคนละตัว */
+  coded(b).forEach(c => {
+    const list = rows.filter(({r}) => r.horse.trim() && r.cls[c.id]).map(({r, i}) => ({i, name:r.horse.trim(), key:r.horse.trim().toLowerCase(), pass:r.pass.trim().toLowerCase()})), hit = new Map();
+    list.forEach((x, k) => list.slice(k + 1).forEach(y => { if (x.key === y.key && !(x.pass && y.pass && x.pass !== y.pass)) { const set = hit.get(x.key) || {name:x.name, rows:new Set()}; set.rows.add(x.i); set.rows.add(y.i); hit.set(x.key, set); } }));
+    hit.forEach(h => { const idx = [...h.rows].sort((p, q) => p - q); errs.push(`ม้า ${h.name} ซ้ำในคลาส ${c.code} (แถว ${idx.map(i => td(i + 1)).join(', ')}) ม้า 1 ตัวสมัครคลาสเดียวกันได้ครั้งเดียว`); idx.forEach(i => bad.push([i, 'horse'])); });
+  });
+  if (ap.slip && !ap.slip.data) errs.push('ไฟล์หลักฐานการโอนไม่ได้ถูกแนบจริง (ไฟล์หลุดหลังรีเฟรชหน้า) กรุณากดแนบใหม่');
   const win = entryCfg(b);
   t.stable.forEach(x => {
     if (x.s.on && !x.days) errs.push(`คอกม้า ${x.h.name}: ใส่วันเข้า-ออกให้ถูกต้อง`);
@@ -469,6 +484,7 @@ async function apSubmit(){
     const e = document.getElementById('ap-err'); if (e) e.scrollIntoView({block:'center', behavior:'smooth'});
     return;
   }
+  if (!ap.cid) { ap.cid = newCid(); save(); }   /* รหัสกันส่งซ้ำ: กดส่งซ้ำ/เน็ตหลุดแล้วส่งใหม่ ได้ใบสมัครเลขเดิม */
   const pk = entryPayload(b, ap), entry = pk.entry;
   if (DEMO) {   /* ตัวอย่าง: ทำเหมือนส่งสำเร็จ แต่ไม่ได้ส่งอะไรออกไปเลย */
     S.apDone = {book:b.id, no:'ตัวอย่าง-001', total:t.total, pairs:t.pairs}; S.ap = null; S.apErr = null;
@@ -483,6 +499,7 @@ async function apSubmit(){
     S.apBusy = false;
     if (err || !res || !res.ok) {
       S.apErr = [(err && err.message) || 'ส่งใบสมัครไม่สำเร็จ ลองใหม่อีกครั้ง'];
+      await reloadBook();   /* ดึงราคา/คอกที่เหลือล่าสุดมาแสดง (ผู้จัดอาจแก้ราคา หรือคอกเต็มไปแล้ว) */
       renderApply(); const x = document.getElementById('ap-err'); if (x) x.scrollIntoView({block:'center', behavior:'smooth'});
       return;
     }
@@ -534,7 +551,7 @@ apEl.addEventListener('click', e => {
   }
   const t = e.target.closest('[data-do]'); if (!t) return;
   const d = t.dataset.do, arg = t.dataset.arg;
-  if (d === 'ap-new') { S.apDone = null; renderAll(); window.scrollTo(0, 0); }
+  if (d === 'ap-new') { S.apDone = null; reloadBook().then(renderAll); renderAll(); window.scrollTo(0, 0); }
   else if (d === 'ap-add') { const ab = applyBook(); if (ab && entryOpen(ab)) { const ap = apDraft(ab), at = ap.riders.length; for (let k = 0; k < (Number(arg) || 1); k++) ap.riders.push(newRider()); save(); renderApply({row:at, key:'name'}); } }
   else if (d === 'ap-paste') apPasteDialog();
   else if (d === 'ap-clean') { const ab = applyBook(); if (ab) { const ap = apDraft(ab); ap.riders = ap.riders.filter(r => !rowEmpty(r)); if (!ap.riders.length) ap.riders.push(newRider()); save(); renderApply(); } }
@@ -542,16 +559,33 @@ apEl.addEventListener('click', e => {
   else if (d === 'ap-slip') document.getElementById('slip-file').click();
   else if (d === 'ap-submit') apSubmit();
 });
+const SLIP_TYPES = /^(image\/(png|jpeg|jpg|gif|webp|heic|heif)|application\/pdf)$/, SLIP_MAXCHARS = 2.0e6;
+/* ภาพหลักฐานที่ใหญ่เกิน ~1.5 MB: ย่อเป็น JPEG ให้พอดีก่อนส่ง (เดิมถูกตัดทิ้งเงียบๆ ทั้งที่หน้าจอบอกว่าแนบแล้ว) */
+function shrinkImage(file, cb){
+  const url = URL.createObjectURL(file), img = new Image();
+  img.onload = () => {
+    URL.revokeObjectURL(url);
+    const k = Math.min(1, 2000 / Math.max(img.naturalWidth, img.naturalHeight)), cv = document.createElement('canvas');
+    cv.width = Math.max(1, Math.round(img.naturalWidth * k)); cv.height = Math.max(1, Math.round(img.naturalHeight * k));
+    const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height); g.drawImage(img, 0, 0, cv.width, cv.height);
+    let q = 0.85, d = cv.toDataURL('image/jpeg', q);
+    while (d.length > SLIP_MAXCHARS && q > 0.3) { q -= 0.15; d = cv.toDataURL('image/jpeg', q); }
+    cb(d.length <= SLIP_MAXCHARS ? d : null);
+  };
+  img.onerror = () => { URL.revokeObjectURL(url); cb(null); };
+  img.src = url;
+}
 document.getElementById('slip-file').addEventListener('change', e => {
   const f = e.target.files[0], b = applyBook(); e.target.value = ''; if (!f || !b) return;
-  const ap = apDraft(b), done = data => { ap.slip = {name:f.name, type:f.type, size:f.size, data}; if (!save()) { ap.slip.data = null; save(); } renderApply(); };
-  if (!/^(image\/(png|jpeg|jpg|gif|webp|heic|heif)|application\/pdf)$/.test(f.type)) { alert('แนบหลักฐานการโอนได้เฉพาะไฟล์ภาพ (JPG, PNG, GIF, WEBP, HEIC) หรือ PDF'); return; }
-  if (f.size > MAXFILE) { done(null); return; }
-  const fr = new FileReader(); fr.onload = () => done(fr.result); fr.readAsDataURL(f);
+  if (!SLIP_TYPES.test(f.type)) { alert('แนบหลักฐานการโอนได้เฉพาะไฟล์ภาพ (JPG, PNG, GIF, WEBP, HEIC) หรือ PDF'); return; }
+  const ap = apDraft(b), done = (data, name, type) => { ap.slip = {name:name || f.name, type:type || f.type, size:f.size, data}; S.slipLost = ''; save(); renderApply(); };
+  const tooBig = () => alert('ไฟล์หลักฐานใหญ่เกิน 1.5 MB และย่อขนาดอัตโนมัติไม่ได้ กรุณาลดขนาดไฟล์ (เช่น ถ่ายภาพหน้าจอสลิป) แล้วแนบใหม่');
+  if (f.size <= MAXFILE) { const fr = new FileReader(); fr.onload = () => done(fr.result); fr.onerror = () => alert('อ่านไฟล์ไม่ได้ กรุณาลองใหม่'); fr.readAsDataURL(f); return; }
+  if (/^image\/(png|jpeg|jpg|webp|gif)$/.test(f.type)) shrinkImage(f, d => d ? done(d, f.name.replace(/\.[^.]+$/, '') + '.jpg', 'image/jpeg') : tooBig()); else tooBig();
 });
 
 /* ===== เริ่มทำงาน: อ่านข้อมูลรายการจากคู่มือ (อ่านอย่างเดียว) ===== */
-try { const d = JSON.parse(localStorage.getItem(DRAFT_KEY)); if (d && d.book === ENTRY_ID) S.ap = d; } catch (e) { /* no saved draft */ }
+try { const d = JSON.parse(localStorage.getItem(DRAFT_KEY)); if (d && d.book === ENTRY_ID) { S.ap = d; if (d.slip && !d.slip.data) { S.slipLost = d.slip.name || 'ไฟล์'; d.slip = null; } } } catch (e) { /* no saved draft */ }
 renderAll();
 /* รายการตัวอย่างสำหรับ ?e=demo: วันที่คิดจากวันนี้ให้เปิดรับสมัครอยู่เสมอ (ข้อมูลทั้งหมดเป็นข้อมูลสมมติ) */
 function demoInfo(){
