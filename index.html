@@ -279,8 +279,9 @@ function apHorses(ap){
 function apTotals(b, ap){
   const cls = coded(b), fee = id => numOf((cls.find(c => c.id === id) || {}).fee) || 0, v = b.values;
   const rows = ap.riders.filter(r => !rowEmpty(r));
-  const perRider = ap.riders.map(r => Object.keys(r.cls).filter(k => r.cls[k]).reduce((a, k) => a + fee(k), 0));
-  const entries = ap.riders.reduce((a, r) => a + Object.values(r.cls).filter(Boolean).length, 0);
+  const perRider = ap.riders.map(r => Object.keys(r.cls).filter(k => r.cls[k] && cls.some(c => c.id === k)).reduce((a, k) => a + fee(k), 0));
+  const valid = new Set(cls.map(c => c.id)), picked = r => Object.keys(r.cls).filter(k => r.cls[k] && valid.has(k));   /* ร่างเก่าอาจมีคลาสที่ผู้จัดลบไปแล้ว (แก้ไขฉุกเฉิน) ไม่นับ ไม่ส่ง */
+  const entries = ap.riders.reduce((a, r) => a + picked(r).length, 0);
   const rate = t => numOf(t === 'ชั่วคราว' ? v.fee_temp : v.fee_perm) || 0;
   const stable = apHorses(ap).map(h => {
     const s = ap.stable[h.name] || {}, d = s.on && s.in && s.out ? Math.round((Date.parse(s.out) - Date.parse(s.in)) / DAY) + 1 : 0;
@@ -341,7 +342,7 @@ function apPasteRows(b, text, row, col){
 function entryPayload(b, ap){
   const t = apTotals(b, ap), rows = ap.riders.filter(r => !rowEmpty(r));
   return {t, entry:{at:now(), club:ap.club.trim(), contact:(ap.contact || '').trim(), email:(ap.email || '').trim(), phone:(ap.phone || '').trim(),
-    riders:rows.map(r => Object.assign({}, r, {yob:yobCE(r), age:ageOf(b, r), cls:Object.keys(r.cls).filter(k => r.cls[k])})),
+    riders:rows.map(r => Object.assign({}, r, {yob:yobCE(r), age:ageOf(b, r), cls:Object.keys(r.cls).filter(k => r.cls[k] && coded(b).some(c => c.id === k))})),
     stable:t.stable.filter(x => x.s.on).map(x => ({name:x.h.name, pass:x.h.pass, chip:x.s.chip || '', type:x.s.type || 'ถาวร', in:x.s.in, out:x.s.out, days:x.days, cost:x.cost})),
     tack:numOf(ap.tack) || 0, fees:{classes:t.classFee, stable:t.stableFee, tack:t.tack, total:t.total, entries:t.entries}, slip:ap.slip || null}};
 }
@@ -544,6 +545,7 @@ apEl.addEventListener('click', e => {
 document.getElementById('slip-file').addEventListener('change', e => {
   const f = e.target.files[0], b = applyBook(); e.target.value = ''; if (!f || !b) return;
   const ap = apDraft(b), done = data => { ap.slip = {name:f.name, type:f.type, size:f.size, data}; if (!save()) { ap.slip.data = null; save(); } renderApply(); };
+  if (!/^(image\/(png|jpeg|jpg|gif|webp|heic|heif)|application\/pdf)$/.test(f.type)) { alert('แนบหลักฐานการโอนได้เฉพาะไฟล์ภาพ (JPG, PNG, GIF, WEBP, HEIC) หรือ PDF'); return; }
   if (f.size > MAXFILE) { done(null); return; }
   const fr = new FileReader(); fr.onload = () => done(fr.result); fr.readAsDataURL(f);
 });
