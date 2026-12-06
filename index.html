@@ -166,6 +166,57 @@ td .inp{min-width:180px}
 .egrid tr.same .w-name .inp,.egrid tr.same .w-cat select{color:var(--ink-3)}
 .egrid tr.same .sk0{color:transparent}
 .egrid .inp.bad{box-shadow:var(--press),0 0 0 2px var(--lock)}
+/* ตารางสมัคร: เดสก์ท็อปซ่อนหัววันและข้อความในช่องติ๊กคลาส (หัวตารางแสดงอยู่แล้ว) */
+.egrid .dayhd,.egrid td.cc .cl{display:none}
+.egrid td.cc label{display:block;cursor:pointer;line-height:0}
+/* จอแคบ (มือถือ): ตารางกว้างกลายเป็นการ์ดต่อนักกีฬา/ม้า 1 ใบ ไม่ต้องเลื่อนซ้าย-ขวา */
+@media (max-width:720px){
+.grid-wrap{max-height:none;overflow:visible;background:none;border:0;box-shadow:none;border-radius:0}
+.egrid{display:block;min-width:0;font-size:14px}
+.egrid thead,.egrid tbody{display:block}
+.egrid thead{margin:0 0 12px}
+.egrid thead tr:first-child{display:none}
+.egrid thead tr:nth-child(2){display:flex;flex-wrap:wrap;gap:6px;padding:10px;border:1px dashed var(--line);border-radius:14px}
+.egrid thead tr:nth-child(2)::before{content:"ติ๊กคลาสให้ทุกคนพร้อมกัน (แถวที่มีชื่อ)";flex:0 0 100%;font-size:12px;color:var(--ink-3)}
+.egrid thead th.ch{position:static;display:block;top:auto;border:0;padding:4px 9px;background:var(--surface-2);border-radius:10px}
+.egrid tbody tr{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px;margin:0 0 12px;border:1px solid var(--line);border-radius:16px;background:var(--surface);box-shadow:var(--raise-sm)}
+.egrid tbody tr.same{border-left:4px solid var(--accent-2)}
+.egrid td{display:block;padding:0;border:0;white-space:normal;background:none;min-width:0;text-align:left}
+.egrid td[data-l]::before{content:attr(data-l);display:block;font-size:11.5px;color:var(--ink-3);margin-bottom:3px}
+.egrid td .inp,.egrid .w-name .inp,.egrid .w-cat select{width:100%;min-width:0;font-size:16px;padding:9px 11px}
+.egrid .sk0,.egrid .sk1{position:static;width:auto}
+.egrid .sk0{grid-column:1;grid-row:1;align-self:center;text-align:left;font-weight:600;color:var(--ink-2)}
+.egrid .sk0::before{content:"แถวที่ "}
+.egrid tr.same .sk0{color:var(--ink-3)}
+.egrid .row-acts{grid-column:2;grid-row:1;justify-self:end;display:flex}
+.egrid .row-acts button{min-height:36px;min-width:36px}
+.egrid .sk1,.egrid .w-horse{grid-column:1/-1}
+.egrid td.num[data-age]:empty{display:none}
+.egrid td.num[data-age]:empty+td.w-cat{grid-column:1/-1}
+#apply .panel{padding:14px 12px}
+.egrid td.num{white-space:normal;text-align:left}
+.egrid td.num[data-fee],.egrid td.num[data-n]{font-weight:600;color:var(--ink)}
+.egrid .dayhd{display:block;grid-column:1/-1;font-weight:600;font-size:12.5px;color:var(--accent);padding-top:4px}
+.egrid td.cc label{display:flex;align-items:center;gap:8px;line-height:1.3;padding:8px 10px;border:1px solid var(--line);border-radius:12px;min-height:46px}
+.egrid td.cc .cl{display:block;font-size:12.5px;text-align:left}
+.egrid td.cc input{width:22px;height:22px;flex:none}
+.egrid td.cc:has(input:checked) label{border-color:var(--accent-2);background:var(--accent-soft)}
+.tbl-wrap:has(.cardtbl){overflow:visible;background:none;border:0;box-shadow:none;border-radius:0}
+.cardtbl{display:block;font-size:14px}
+.cardtbl thead{display:none}
+.cardtbl tbody{display:block}
+.cardtbl tr{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px;margin:0 0 12px;border:1px solid var(--line);border-radius:16px;background:var(--surface);box-shadow:var(--raise-sm)}
+.cardtbl td{display:block;padding:0;border:0;min-width:0;white-space:normal;text-align:left}
+.cardtbl td[data-l]::before{content:attr(data-l);display:block;font-size:11.5px;color:var(--ink-3);margin-bottom:3px}
+.cardtbl td .inp{width:100%;min-width:0;font-size:16px;padding:9px 11px}
+.cardtbl input[type=date]{font-size:14px;padding:9px 6px 9px 9px}
+.cardtbl .st-h{grid-row:1;grid-column:1/-1;font-weight:600}
+.cardtbl .st-on{grid-row:2;grid-column:1/-1;display:flex;flex-direction:row-reverse;justify-content:flex-end;align-items:center;gap:10px}
+.cardtbl .st-on::before{margin:0}
+.cardtbl .st-on input{width:22px;height:22px}
+.cardtbl [data-sk="chip"]{grid-column:auto}
+.cardtbl td.num{font-weight:600;text-align:left}
+}
 .brand img.seal{flex:none;width:38px;height:38px;object-fit:contain;background:none;box-shadow:none;border-radius:0}
 .err{background:var(--lock-soft);color:var(--lock);border-radius:14px;padding:9px 13px;font-size:13.5px;margin-top:10px}
 .err ul{margin:4px 0 0;padding-left:18px}
@@ -299,17 +350,20 @@ const entryOpen = b => { const d = entryCfg(b).deadline; return !entryNotYet(b) 
 const newCid = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 12);
 const baht = n => td(fmtMoney(String(n))) + ' บาท';
 const arrival = b => { const e = entryCfg(b); if (e.stallIn && e.stallOut) return {in:e.stallIn, out:e.stallOut}; const days = eventDays(b); return days.length ? {in:isoD(new Date(Date.parse(days[0] + 'T00:00:00') - DAY)), out:days[days.length - 1]} : {in:'', out:''}; };
+const shortLv = c => { const l = lv(c.level); return l ? (l.n === 5 ? 'Adv/PSG' : l.en.slice(0, l.n === 1 ? 6 : 10)) : ''; };
+/* ตารางนี้กว้างมาก: บนจอแคบ (CSS @media) แต่ละแถวกลายเป็นการ์ดหนึ่งใบ ใช้ data-l เป็นชื่อช่อง และ td.dayhd เป็นหัววันของกลุ่มคลาส (ซ่อนบนเดสก์ท็อป) */
 function gridRow(b, ap, r, i, cls, open){
   const dis = open ? '' : ' disabled', prev = ap.riders[i - 1];
   const same = prev && r.name.trim() && riderKey(prev) === riderKey(r);
-  const cell = (k, w, ph = '', extra = '') => `<td class="w-${k}"><input class="inp" data-rr="${i}" data-rk="${k}" value="${esc(r[k] ?? '')}" placeholder="${esc(ph)}"${extra}${dis}></td>`;
+  const LAB = {fid:'TEF/FEI ID', yob:'ปีเกิด (ค.ศ.)', horse:'ชื่อม้า', pass:'Passport', hage:'อายุม้า (ปี)'};
+  const cell = (k, w, ph = '', extra = '') => `<td class="w-${k}" data-l="${LAB[k] || ''}"><input class="inp" data-rr="${i}" data-rk="${k}" value="${esc(r[k] ?? '')}" placeholder="${esc(ph)}"${extra}${dis}></td>`;
   return `<tr data-row="${i}"${same ? ' class="same"' : ''}><td class="sk0">${td(i + 1)}</td>
-    <td class="sk1 w-name"><input class="inp" data-rr="${i}" data-rk="name" value="${esc(r.name)}" placeholder="${i === 0 ? 'วางจาก Excel ได้' : ''}"${dis}></td>
-    ${cell('fid', 0)}${cell('yob', 0, 'ค.ศ.', ' inputmode="numeric"')}<td class="num" data-age="${i}"></td>
-    <td class="w-cat"><select class="inp" data-rr="${i}" data-rk="cat"${dis}><option value=""></option>${AGES.map(a => `<option${a[0] === r.cat ? ' selected' : ''}>${a[0]}</option>`).join('')}</select><span data-ok="${i}"></span></td>
+    <td class="sk1 w-name" data-l="ชื่อ-สกุลนักกีฬา"><input class="inp" data-rr="${i}" data-rk="name" value="${esc(r.name)}" placeholder="${i === 0 ? 'วางจาก Excel ได้' : ''}"${dis}></td>
+    ${cell('fid', 0)}${cell('yob', 0, 'ค.ศ.', ' inputmode="numeric"')}<td class="num" data-age="${i}" data-l="อายุ"></td>
+    <td class="w-cat" data-l="รุ่น"><select class="inp" data-rr="${i}" data-rk="cat"${dis}><option value=""></option>${AGES.map(a => `<option${a[0] === r.cat ? ' selected' : ''}>${a[0]}</option>`).join('')}</select><span data-ok="${i}"></span></td>
     ${cell('horse', 0)}${cell('pass', 0)}${cell('hage', 0, '', ' inputmode="numeric"')}
-    ${cls.map(c => `<td class="cc"><input type="checkbox" data-rc="${i}" data-cid="${c.id}" aria-label="${esc(c.code)} แถว ${i + 1}"${r.cls[c.id] ? ' checked' : ''}${dis}></td>`).join('')}
-    <td class="num" data-n="${i}"></td><td class="num" data-fee="${i}"></td>
+    ${cls.map((c, k) => `${k === 0 || c.date !== cls[k - 1].date ? `<td class="dayhd">${c.date ? fmtD(Date.parse(c.date + 'T00:00:00')) : '—'}</td>` : ''}<td class="cc"><label><input type="checkbox" data-rc="${i}" data-cid="${c.id}" aria-label="${esc(c.code)} แถว ${i + 1}"${r.cls[c.id] ? ' checked' : ''}${dis}><span class="cl"><b>${esc(c.code)}</b> ${esc(shortLv(c))}<br>${td(fmtMoney(String(numOf(c.fee) || 0)))} บาท</span></label></td>`).join('')}
+    <td class="num" data-n="${i}" data-l="จำนวนคลาส"></td><td class="num" data-fee="${i}" data-l="ค่าสมัคร (บาท)"></td>
     <td class="row-acts" style="flex-wrap:nowrap">${open ? `<button type="button" class="add" data-ap-dup="${i}" title="เพิ่มม้าอีกตัวให้นักกีฬาคนนี้">+ม้า</button><button type="button" class="rm" data-ap-rm="${i}" aria-label="ลบแถว ${i + 1}">×</button>` : ''}</td></tr>`;
 }
 function stableHtml(b, ap, t, open){
@@ -319,12 +373,12 @@ function stableHtml(b, ap, t, open){
       <select class="inp" data-stall="type" style="width:auto"${dis}>${['ถาวร', 'ชั่วคราว'].map(o => `<option${st.type === o ? ' selected' : ''}>${o}</option>`).join('')}</select>
       <input class="inp" type="date" data-stall="in" value="${esc(st.in || arrival(b).in)}" style="width:auto"${dis}><span>ถึง</span><input class="inp" type="date" data-stall="out" value="${esc(st.out || arrival(b).out)}" style="width:auto"${dis}>
       <button type="button" class="btn" data-do="ap-stall-all"${dis}>จองคอกให้ม้าทุกตัว (${td(t.stable.length)})</button>${on ? `<button type="button" class="add" data-do="ap-stall-none"${dis}>ยกเลิกทั้งหมด</button>` : ''}</div>
-    <div class="tbl-wrap"><table class="cls-tbl"><thead><tr><th>จอง</th><th>ม้า</th><th>ประเภท</th><th>วันเข้า</th><th>วันออก</th><th>Microchip</th><th>วัน</th><th>ค่าคอก</th></tr></thead><tbody>${t.stable.map(x => {
+    <div class="tbl-wrap"><table class="cls-tbl cardtbl"><thead><tr><th>จอง</th><th>ม้า</th><th>ประเภท</th><th>วันเข้า</th><th>วันออก</th><th>Microchip</th><th>วัน</th><th>ค่าคอก</th></tr></thead><tbody>${t.stable.map(x => {
       const d2 = x.s.on && open ? '' : ' disabled', n = esc(x.h.name);
-      return `<tr><td><input type="checkbox" data-st="${n}" data-sk="on"${x.s.on ? ' checked' : ''}${dis}></td><td>${n}<br><small class="muted">${esc(x.h.pass)}</small></td>
-        <td><select class="inp" data-st="${n}" data-sk="type"${d2}>${['ถาวร', 'ชั่วคราว'].map(o => `<option${(x.s.type || 'ถาวร') === o ? ' selected' : ''}>${o}</option>`).join('')}</select></td>
-        <td><input class="inp" type="date" data-st="${n}" data-sk="in" value="${esc(x.s.in || '')}"${d2}></td><td><input class="inp" type="date" data-st="${n}" data-sk="out" value="${esc(x.s.out || '')}"${d2}></td>
-        <td><input class="inp" data-st="${n}" data-sk="chip" value="${esc(x.s.chip || '')}"${d2}></td><td class="num">${x.days ? td(x.days) : '—'}</td><td class="num">${x.cost ? td(fmtMoney(String(x.cost))) : '—'}</td></tr>`;
+      return `<tr><td class="st-on" data-l="จองคอกให้ม้าตัวนี้"><input type="checkbox" data-st="${n}" data-sk="on"${x.s.on ? ' checked' : ''}${dis}></td><td class="st-h">${n}<br><small class="muted">${esc(x.h.pass)}</small></td>
+        <td data-l="ประเภทคอก"><select class="inp" data-st="${n}" data-sk="type"${d2}>${['ถาวร', 'ชั่วคราว'].map(o => `<option${(x.s.type || 'ถาวร') === o ? ' selected' : ''}>${o}</option>`).join('')}</select></td>
+        <td data-l="วันเข้า"><input class="inp" type="date" data-st="${n}" data-sk="in" value="${esc(x.s.in || '')}"${d2}></td><td data-l="วันออก"><input class="inp" type="date" data-st="${n}" data-sk="out" value="${esc(x.s.out || '')}"${d2}></td>
+        <td data-l="Microchip"><input class="inp" data-st="${n}" data-sk="chip" value="${esc(x.s.chip || '')}"${d2}></td><td class="num" data-l="จำนวนวัน">${x.days ? td(x.days) : '—'}</td><td class="num" data-l="ค่าคอก (บาท)">${x.cost ? td(fmtMoney(String(x.cost))) : '—'}</td></tr>`;
     }).join('')}</tbody></table></div>
     <p class="hint" style="margin:8px 0 0">${(() => { const w = entryCfg(b), cap = numOf(w.stalls); return `${cap ? `คอกที่รับได้ ${td(cap)} คอก (เหลือ ${td(Math.max(0, cap - (b.stallsBooked || 0)))}) · ` : ''}${w.stallIn && w.stallOut ? `เข้าได้ ${td(fmtDate(w.stallIn))} ออกได้ถึง ${td(fmtDate(w.stallOut))} · ` : ''}`; })()}ค่าคอกถาวร ${v.fee_perm ? baht(numOf(v.fee_perm)) : '—'}/วัน · ชั่วคราว ${v.fee_temp ? baht(numOf(v.fee_temp)) : '—'}/วัน${v.booking_deadline ? ` · จองภายใน ${td(fmtDT(v.booking_deadline))}` : ''}</p>`;
 }
@@ -377,7 +431,7 @@ function renderApply(focus){
   const inp = (attrs, val, type = 'text') => `<input class="inp" type="${type}" ${attrs} value="${esc(val ?? '')}"${dis}>`;
   const days = [];
   cls.forEach(c => { const last = days[days.length - 1]; if (last && last.d === c.date) last.n++; else days.push({d:c.date, n:1}); });
-  const short = c => { const l = lv(c.level); return l ? (l.n === 5 ? 'Adv/PSG' : l.en.slice(0, l.n === 1 ? 6 : 10)) : ''; };
+  const short = shortLv;
   el.innerHTML = `${head}
     ${open ? '' : `<div class="flash">${entryNotYet(b) ? `ยังไม่เปิดรับสมัคร เปิดวันที่ ${td(fmtDate(e.opens))}` : `ปิดรับสมัครแล้วเมื่อ ${td(fmtDate(e.deadline))}`}</div>`}
     ${S.apErr && S.apErr.length ? `<div class="flash" id="ap-err"><b>ยังส่งไม่ได้ (${td(S.apErr.length)} จุด)</b><br>${S.apErr.slice(0, 12).map(esc).join('<br>')}${S.apErr.length > 12 ? '<br>…' : ''}</div>` : ''}
