@@ -242,7 +242,7 @@ td .inp{min-width:180px}
    และส่งใบสมัครผ่าน RPC entry_submit เท่านั้น ไม่ต้องล็อกอิน ไม่ส่งข้อมูลกลับไปแก้คู่มือ
    ลิงก์: ?e=<รหัสคู่มือ> */
 /* ระบบแยก + บังคับล็อกอิน (Firebase): ตั้ง LOGIN_REQUIRED = true เมื่อเปิด Sign-in (Email/Password, Google) และใส่ members/events แล้ว · ดู firebase/README.md */
-const LOGIN_REQUIRED = false;
+const LOGIN_REQUIRED = new URLSearchParams(location.search).get('login') === '1';   /* ทดลอง: เปิดเฉพาะลิงก์ที่มี &login=1 · เปิดใช้จริง = เปลี่ยนเป็น true */
 const FB = {apiKey:'AIzaSyB2W5wy9LB0r4SIh68idLZNCqU6UNJSRn0', authDomain:'tef-registration-club-system.firebaseapp.com', projectId:'tef-registration-club-system', appId:'1:1032638158446:web:db755f6257f62ba3e0b87f'};
 const SUPA = {url:'https://uhdbfqhlzvffceulzlus.supabase.co', key:'sb_publishable_fzCPpev2p2YEiyTtnjI8yg_z0SWADKq'};
 const sb = !LOGIN_REQUIRED && window.supabase ? window.supabase.createClient(SUPA.url, SUPA.key, {auth:{persistSession:false, autoRefreshToken:false, detectSessionInUrl:false}}) : null;
