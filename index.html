@@ -221,6 +221,98 @@ td .inp{min-width:180px}
 .err{background:var(--lock-soft);color:var(--lock);border-radius:14px;padding:9px 13px;font-size:13.5px;margin-top:10px}
 .err ul{margin:4px 0 0;padding-left:18px}
 .ap-bar{position:sticky;bottom:0;z-index:5;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;background:var(--surface);box-shadow:0 -10px 22px -14px var(--sh-dark);border:1px solid var(--edge);border-radius:18px;padding:10px 16px}
+/* ===== ธีมตาม Figma: navy + การ์ดขาวบนพื้นขาวนวลมุก ===== */
+:root{--bg:#FBF8F1;--surface:#FFFFFF;--surface-2:#EEF3FA;--field:#FFFFFF;--field-hi:#F5F8FC;--edge:#E1E7F0;
+  --accent:#0B2A5C;--accent-2:#2159B5;--accent-soft:rgba(142,197,255,.32);--on-accent:#FFFFFF;
+  --grad:linear-gradient(90deg,#0B2A5C,#2159B5);--glow:0 8px 18px -10px rgba(11,42,92,.7);
+  --sh-dark:rgba(163,177,198,.38);--sh-light:rgba(255,255,255,.95);--press:inset 1px 1px 3px var(--sh-dark);}
+.inp,.sel{border-color:var(--line)}
+.top{background:#0B2A5C;color:#fff}
+body::before{background:#0B2A5C}
+.brand small{color:#C9DBF5}
+.brand img.seal{background:#fff;border-radius:10px;padding:3px}
+.btn{border:1px solid var(--line)}
+.btn.primary,.btn.primary:hover{border-color:transparent}
+.steps{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 36px;margin:0;padding:14px 20px;list-style:none;background:#fff;border-radius:999px;box-shadow:var(--raise);font-weight:600}
+.steps li[aria-current]{color:var(--accent-2);border-bottom:3px solid #8EC5FF}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.duo .ap-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.read .duo h1{font-size:20px;margin:0 0 10px}
+.ev{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:0;font-size:14px}
+.ev dt{color:var(--ink-3)}
+.ev dd{margin:0;font-weight:600}
+.ap-bar .btn.primary{padding:10px 26px;font-size:15px}
+.sent{width:100%;max-width:660px;margin:16px auto;background:#fff;border:1px solid var(--edge);border-radius:18px;box-shadow:var(--raise);padding:28px}
+.sent h2{font-size:30px;color:var(--accent);margin:0 0 12px}
+.sent .ref{background:var(--surface-2);border-radius:12px;padding:20px 18px;margin:18px 0;font-size:16px;color:var(--accent)}
+.sent .btn.primary{width:100%;border-radius:10px;padding:12px;margin-top:6px}
+@media (max-width:820px){
+.duo{grid-template-columns:minmax(0,1fr)}
+.steps{gap:6px 18px;font-size:13px;padding:10px 14px}
+}
+@media (max-width:520px){
+.duo .ap-grid{grid-template-columns:minmax(0,1fr)}
+}
+/* ===== หน้าเข้าสู่ระบบ / ตั้งรหัส / ลืมรหัส (เฟรม 113:1517, 113:2125, 113:1746, 113:1970) ===== */
+body{margin:0}
+body.auth{background:#E6EBF2}
+body.auth .top{display:none}
+body.auth main{padding:0}
+body.auth main.shell,body.auth .read{max-width:none;margin:0;gap:0}
+.au{display:grid;grid-template-columns:minmax(0,48fr) minmax(0,52fr);min-height:100vh;min-height:100dvh}
+.au-hero{position:relative;overflow:hidden;color:#fff;background:linear-gradient(150deg,#0B2A5C,#2159B5);padding:56px clamp(24px,4.5vw,64px);display:flex;flex-direction:column;align-items:flex-start;gap:24px}
+.au-hero::before,.au-hero::after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.07);pointer-events:none}
+.au-hero::before{width:300px;height:300px;left:-100px;top:-100px}
+.au-hero::after{width:560px;height:560px;right:-150px;bottom:-200px}
+.au-hero>*{position:relative;z-index:1}
+.au-hero .shoe{position:absolute;z-index:0;right:14%;top:56px;width:104px;opacity:.2}
+.au-brand{display:flex;gap:16px;align-items:center}
+.au-brand img{width:46px;height:58px;object-fit:contain;background:rgba(255,255,255,.92);border-radius:10px;padding:3px}
+.au-brand b{display:block;font-size:18px}
+.au-brand small{display:block;color:#D5E4FA;font-size:13px}
+.au-pill{background:rgba(255,255,255,.18);border-radius:999px;padding:5px 36px;font-size:13px;font-weight:600;margin-top:28px}
+.au-hero h1{font-size:clamp(28px,3.4vw,46px);line-height:1.35}
+.au-hero p{margin:0;color:#D5E4FA;max-width:34ch;font-size:16px}
+.au-hero ul{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-direction:column;gap:22px;font-size:16px}
+.au-hero li{display:flex;align-items:center;gap:16px}
+.au-hero li::before{content:"✓";flex:none;width:32px;height:32px;border-radius:50%;background:#8EC5FF;color:#0B2A5C;display:grid;place-items:center;font-weight:700}
+.au-foot{margin-top:auto;font-size:13px;color:#C9DBF5}
+.au-side{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;padding:40px 24px}
+.au-card{width:100%;max-width:544px;background:#FDFEFF;border-radius:32px;padding:48px;box-shadow:10px 14px 30px rgba(163,177,198,.55),-10px -10px 30px #fff}
+.au-card h2{font-size:32px}
+.au-sub{margin:4px 0 0;color:var(--ink-3)}
+.au-card label{display:block;margin-top:22px;font-size:14px;color:var(--ink-2)}
+.au-card .inp{display:block;margin-top:6px;height:52px;border:1.5px solid var(--line);border-radius:16px;padding:0 22px;box-shadow:none;font-size:16px}
+.au-card .inp:focus{border-color:var(--accent-2);box-shadow:0 0 0 3px var(--accent-soft)}
+.au-pw{position:relative;display:block}
+.au-pw .inp{padding-right:72px}
+.au-eye{position:absolute;right:10px;bottom:9px;border:0;background:none;color:var(--accent);font-size:13px;font-weight:600;cursor:pointer;padding:7px}
+.au-msg{margin:20px 0 0;border:1px solid var(--line);border-radius:14px;padding:12px 16px;font-size:14px;background:var(--surface-2)}
+.au-msg.bad{background:var(--lock-soft);border-color:var(--lock);color:var(--lock);font-weight:600}
+.au-card.bad #au-mail{border:2px solid var(--lock)}
+.au-card .btn{width:100%;height:52px;font-size:16px;font-weight:600;margin-top:22px}
+.au-card #au-google{margin-top:18px;background:#fff;border:1.5px solid var(--line);color:var(--ink);box-shadow:none}
+.au-or{display:flex;align-items:center;gap:24px;margin-top:22px;font-size:13px;color:var(--ink-3)}
+.au-or::before,.au-or::after{content:"";flex:1;border-top:1px solid var(--line)}
+.au-note{text-align:center;font-size:12.5px;color:var(--ink-3);margin:8px 0 0}
+.au-link{border:0;background:none;padding:6px;color:var(--accent);font-weight:700;cursor:pointer;font-size:14px}
+.au-right{display:flex;justify-content:flex-end;margin-top:10px}
+.au-alt{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 24px;margin:20px 0 0;font-size:14px;color:var(--ink-2)}
+.au-copy{font-size:12.5px;color:var(--ink-3);margin:0;text-align:center}
+@media (max-width:820px){
+.au{display:block}
+.au-hero{padding:24px 24px 72px;gap:12px}
+.au-hero::after{width:280px;height:280px;right:-80px;bottom:-60px}
+.au-hero .shoe{right:20px;top:32px;width:76px}
+.au-hero p,.au-hero ul,.au-foot{display:none}
+.au-brand b{font-size:15px}
+.au-brand small{font-size:12px}
+.au-pill{margin:0}
+.au-hero h1{font-size:28px}
+.au-side{padding:0 16px 32px;margin-top:-44px;position:relative;z-index:2;gap:16px}
+.au-card{padding:28px 24px;border-radius:26px}
+.au-card h2{font-size:26px}
+}
 </style>
 </head>
 <body class="entry-site">
@@ -419,15 +511,18 @@ function apDraft(b){
 }
 function renderApply(focus){
   const el = document.getElementById('apply'), b = applyBook();
+  document.body.classList.remove('auth');
   if (!b) { el.innerHTML = `<div class="panel empty">${S.entryErr ? esc(S.entryErr) : 'กำลังโหลดข้อมูลรายการ…'}${!ENTRY_ID && S.entryErr ? '<p class="hint" style="margin:10px 0 0"><a href="?e=demo">ดูหน้าตัวอย่าง (ข้อมูลสมมติ)</a></p>' : ''}</div>`; return; }
   const v = b.values, cls = coded(b), e = entryCfg(b), open = entryOpen(b), dates = v.event_dates && v.event_dates.from ? td(fmtRange(v.event_dates)) : '—';
   const demoBar = DEMO ? '<div class="flash"><b>หน้าตัวอย่าง</b> ข้อมูลรายการเป็นข้อมูลสมมติ ไม่ใช่รายการจริง · ลองกรอกและกดส่งได้ แต่ไม่มีการส่งหรือเก็บข้อมูลใดๆ</div>' : '';
   const head = `${demoBar}<div><div class="eyebrow">ใบสมัครเข้าร่วมการแข่งขันออนไลน์ · Dressage</div><h1>${esc(eventName(b))}</h1>
     <p class="lead">${dates} · ${esc(v.venue || '—')}${e.deadline ? ` · ปิดรับสมัคร ${td(fmtDate(e.deadline))} (เวลาไทย)` : ''}${numOf(e.stalls) > 0 ? ` · คอกม้าเหลือ ${td(Math.max(0, numOf(e.stalls) - (b.stallsBooked || 0)))} จาก ${td(numOf(e.stalls))} คอก` : ''}</p></div>`;
+  const steps = cur => `<ol class="steps">${[...(LOGIN_REQUIRED ? ['เข้าระบบ'] : []), 'กรอกใบสมัคร', 'ส่งแล้ว'].map((x, i) => `<li${x === cur ? ' aria-current="step"' : ''}>${i + 1} ${x}</li>`).join('')}</ol>`;
   if (S.apDone && S.apDone.book === b.id) {
-    el.innerHTML = `${head}<div class="panel" style="text-align:center"><h2>ส่งใบสมัครแล้ว</h2><p class="lead" style="margin:0 auto">เลขที่ใบสมัคร <b>${esc(S.apDone.no)}</b> · ${td(S.apDone.pairs || 0)} คู่ · ยอดชำระ <b>${baht(S.apDone.total)}</b></p>
+    el.innerHTML = `${demoBar}<div class="sent"><h2>✓ ส่งใบสมัครแล้ว</h2><p class="lead">${esc(eventName(b))}<br>${td(S.apDone.pairs || 0)} คู่ · ยอดชำระ <b>${baht(S.apDone.total)}</b></p>
+      <div class="ref">เลขที่ใบสมัคร: <b>${esc(S.apDone.no)}</b></div>
       <p class="hint">${DEMO ? 'นี่คือหน้าตัวอย่าง ไม่ได้ส่งใบสมัครจริง ไม่มีใครได้รับข้อมูลนี้' : 'จดเลขที่ใบสมัครไว้ใช้อ้างอิงตอนโอนเงินและติดต่อผู้จัด ผู้จัดการแข่งขันและ TEF เห็นใบสมัครนี้แล้ว'}</p>
-      <div class="row-acts" style="justify-content:center"><button type="button" class="btn primary" data-do="ap-new">สมัครเพิ่มอีกชุด</button></div></div>`;
+      <button type="button" class="btn primary" data-do="ap-new">สมัครเพิ่มอีกชุด</button></div>`;
     return;
   }
   if (!cls.length) { el.innerHTML = `${head}<div class="panel empty">รายการนี้ยังไม่มีคลาสให้สมัคร</div>`; return; }
@@ -436,12 +531,13 @@ function renderApply(focus){
   const days = [];
   cls.forEach(c => { const last = days[days.length - 1]; if (last && last.d === c.date) last.n++; else days.push({d:c.date, n:1}); });
   const short = shortLv;
-  el.innerHTML = `${head}
+  el.innerHTML = `${demoBar}${steps('กรอกใบสมัคร')}
     ${open ? '' : `<div class="flash">${entryNotYet(b) ? `ยังไม่เปิดรับสมัคร เปิดวันที่ ${td(fmtDate(e.opens))}` : `ปิดรับสมัครแล้วเมื่อ ${td(fmtDate(e.deadline))}`}</div>`}
     ${S.apErr && S.apErr.length ? `<div class="flash" id="ap-err"><b>ยังส่งไม่ได้ (${td(S.apErr.length)} จุด)</b><br>${S.apErr.slice(0, 12).map(esc).join('<br>')}${S.apErr.length > 12 ? '<br>…' : ''}</div>` : ''}
+    <div class="duo"><div class="panel"><h1>${esc(eventName(b))}</h1><dl class="ev"><dt>ประเภท</dt><dd>ศิลปะบังคับม้า (Dressage)</dd><dt>วันที่</dt><dd>${dates}</dd><dt>สถานที่</dt><dd>${esc(v.venue || '—')}</dd>${e.deadline ? `<dt>ปิดรับสมัคร</dt><dd>${td(fmtDate(e.deadline))} (เวลาไทย)</dd>` : ''}${numOf(e.stalls) > 0 ? `<dt>คอกม้า</dt><dd>เหลือ ${td(Math.max(0, numOf(e.stalls) - (b.stallsBooked || 0)))} จาก ${td(numOf(e.stalls))} คอก</dd>` : ''}</dl></div>
     <div class="panel"><h3>ชมรม / สโมสร และผู้ติดต่อ</h3><div class="ap-grid" style="margin-top:10px">
       <label>ชมรม/สโมสร (Club)${inp('data-ap="club" list="clubs" placeholder="พิมพ์ชื่อสโมสร แล้วเลือกจากรายการ"', ap.club)}</label><label>ผู้ติดต่อ (Contact person)${inp('data-ap="contact"', ap.contact)}</label>
-      <label>อีเมล (Email)${inp('data-ap="email"', ap.email, 'email')}</label><label>โทรศัพท์ (Mobile)${inp('data-ap="phone" inputmode="tel"', ap.phone)}</label></div></div>
+      <label>อีเมล (Email)${inp('data-ap="email"', ap.email, 'email')}</label><label>โทรศัพท์ (Mobile)${inp('data-ap="phone" inputmode="tel"', ap.phone)}</label></div></div></div>
     <div class="panel"><div class="head-row"><h3 style="margin:0">นักกีฬาและม้า</h3>${open ? `<div class="row-acts">
         <button type="button" class="btn" data-do="ap-paste">วางรายชื่อจาก Excel</button><button type="button" class="add" data-do="ap-add" data-arg="1">+ 1 แถว</button><button type="button" class="add" data-do="ap-add" data-arg="5">+ 5 แถว</button><button type="button" class="add" data-do="ap-clean">ลบแถวว่าง</button></div>` : ''}</div>
       <p class="hint" style="margin:6px 0 10px">1 แถว = นักกีฬา 1 คน + ม้า 1 ตัว · ขี่หลายม้ากด <b>+ม้า</b> ที่แถวนั้น · คัดลอกจาก Excel (ชื่อ · TEF/FEI ID · ปีเกิด · รุ่น · ม้า · Passport · อายุม้า) แล้วกด Ctrl+V ที่ช่องไหนก็ได้ · Enter ลงแถวถัดไป · ติ๊กหัวคอลัมน์คลาสเพื่อเลือกทุกคน</p>
@@ -679,29 +775,44 @@ const AUTH_ERR = e => {   /* ข้อความ Firebase เป็นภา�
 };
 const showAuth = (err, ok) => { AUTH.err = err || ''; AUTH.ok = ok || ''; renderAuth(); };
 function renderAuth(){
-  const reg = AUTH.mode === 'register';
-  const field = (id, label, type, ac) => `<label style="display:block;margin-top:12px">${label}<input class="inp" id="${id}" type="${type}" autocomplete="${ac}" style="width:100%"></label>`;
-  document.getElementById('apply').innerHTML = `<div class="panel" style="max-width:440px;margin:24px auto">
-    <h2 style="margin-top:0">${reg ? 'Register' : 'เข้าสู่ระบบ'}</h2><p>ใช้อีเมลที่ลงทะเบียนไว้กับสมาคม</p>
-    ${AUTH.err ? `<p role="alert" style="color:#b42318;font-weight:600">${esc(AUTH.err)}</p>` : ''}${AUTH.ok ? `<p role="status">${esc(AUTH.ok)}</p>` : ''}
-    <form id="auth-form">${field('au-mail','อีเมล','email','email')}${field('au-p1','รหัสผ่าน','password', reg ? 'new-password' : 'current-password')}
-    ${reg ? field('au-p2','ยืนยันรหัสผ่าน','password','new-password') : ''}
-    <button type="submit" class="btn primary" style="width:100%;margin-top:16px">${reg ? 'Register' : 'เข้าสู่ระบบ'}</button></form>
-    <button type="button" class="btn" id="au-google" style="width:100%;margin-top:10px">เข้าสู่ระบบด้วย Google</button>
-    <p style="text-align:center"><button type="button" class="btn" id="au-switch">${reg ? 'มีบัญชีแล้ว · เข้าสู่ระบบ' : 'Register'}</button>
-    ${reg ? '' : '<button type="button" class="btn" id="au-forgot">ลืมรหัสผ่าน</button>'}</p></div>`;
+  const reg = AUTH.mode === 'register', lost = AUTH.mode === 'forgot', nf = AUTH.err === NOT_MEMBER;
+  const field = (id, label, type, ac, ph, val = '') => `<label for="${id}">${label}</label><span class="au-pw"><input class="inp" id="${id}" type="${type}" autocomplete="${ac}" placeholder="${ph}" value="${esc(val)}" style="width:100%">${type === 'password' ? `<button type="button" class="au-eye" data-eye="${id}">แสดง</button>` : ''}</span>`;
+  const [title, sub] = lost ? ['ลืมรหัสผ่าน', 'กรอกอีเมลที่ลงทะเบียนไว้กับสมาคม ระบบจะส่งลิงก์ตั้งรหัสใหม่ให้']
+    : reg ? ['ตั้งรหัสผ่านครั้งแรก', 'ใช้อีเมลชมรมที่แจ้งสมาคมแล้ว'] : ['เข้าสู่ระบบ', 'ใช้บัญชีชมรมที่แจ้งสมาคม เพื่อสมัครแทนนักกีฬา'];
+  document.body.classList.add('auth');
+  document.getElementById('apply').innerHTML = `<div class="au"><div class="au-hero">
+    <svg class="shoe" viewBox="0 0 100 100" aria-hidden="true"><path d="M26 88C4 62 8 10 50 10s46 52 24 78" fill="none" stroke="#fff" stroke-width="17" stroke-linecap="round"/><g fill="#0B2A5C"><circle cx="20" cy="66" r="3"/><circle cx="19" cy="44" r="3"/><circle cx="31" cy="21" r="3"/><circle cx="69" cy="21" r="3"/><circle cx="81" cy="44" r="3"/><circle cx="80" cy="66" r="3"/></g></svg>
+    <div class="au-brand"><img src="${document.querySelector('.brand .seal').src}" alt="ตราสมาคมกีฬาขี่ม้าแห่งประเทศไทย"><div><b>Application Form · Dressage</b><small>สมาคมกีฬาขี่ม้าแห่งประเทศไทย ในพระบรมราชูปถัมภ์</small></div></div>
+    <span class="au-pill">ใบสมัครและจองคอก</span><h1>สมัครแข่งและจองคอกม้า<br>ครบจบในหน้าเดียว</h1>
+    <p>เลือกคลาส กรอกข้อมูลนักกีฬาและม้า จองคอก แล้วส่งใบสมัครได้ในครั้งเดียว</p>
+    <ul><li>เลือกคลาสและกรอกข้อมูลนักกีฬา/ม้า</li><li>จองคอกพร้อมใบสมัคร</li><li>สรุปยอดชำระให้ทันที</li></ul>
+    <span class="au-foot">THC Online Draft Schedule</span></div>
+  <div class="au-side"><div class="au-card${nf ? ' bad' : ''}"><h2>${title}</h2><p class="au-sub">${sub}</p>
+    ${AUTH.err ? `<p class="au-msg bad" role="alert">${esc(AUTH.err)}</p>` : ''}${AUTH.ok ? `<p class="au-msg" role="status">${esc(AUTH.ok)}</p>` : ''}
+    <form id="auth-form" novalidate>${field('au-mail', 'อีเมล', 'email', 'email', 'name@example.com', AUTH.email)}${lost ? '' : field('au-p1', 'รหัสผ่าน', 'password', reg ? 'new-password' : 'current-password', reg ? 'อย่างน้อย 8 ตัวอักษร' : '••••••••')}
+    ${reg ? field('au-p2', 'ยืนยันรหัสผ่าน', 'password', 'new-password', 'พิมพ์รหัสผ่านอีกครั้ง') : ''}
+    ${reg || lost ? '' : '<div class="au-right"><button type="button" class="au-link" id="au-forgot">ลืมรหัสผ่าน?</button></div>'}
+    <button type="submit" class="btn primary">${lost ? 'ส่งลิงก์ตั้งรหัสใหม่' : reg ? 'ตั้งรหัสผ่าน' : 'เข้าสู่ระบบ'}</button></form>
+    ${lost ? '' : '<div class="au-or">หรือ</div><button type="button" class="btn" id="au-google">เข้าสู่ระบบด้วย Google</button><p class="au-note">ใช้ Gmail เดียวกับที่ลงทะเบียนไว้กับสมาคม</p>'}
+    <p class="au-alt">${lost ? '' : reg ? 'มีบัญชีแล้ว?' : 'ยังไม่เคยตั้งรหัส?'}<button type="button" class="au-link" id="au-switch">${lost ? '‹ กลับไปเข้าสู่ระบบ' : reg ? 'เข้าสู่ระบบ' : 'ตั้งรหัสครั้งแรก'}</button></p></div>
+    <p class="au-copy">© สมาคมกีฬาขี่ม้าแห่งประเทศไทย ในพระบรมราชูปถัมภ์</p></div></div>`;
   const val = id => (document.getElementById(id) || {}).value || '';
-  document.getElementById('au-switch').onclick = () => { AUTH.mode = reg ? 'login' : 'register'; showAuth(); };
-  document.getElementById('au-google').onclick = async () => {
+  document.querySelectorAll('[data-eye]').forEach(x => x.onclick = () => { const i = document.getElementById(x.dataset.eye), hide = i.type === 'password'; i.type = hide ? 'text' : 'password'; x.textContent = hide ? 'ซ่อน' : 'แสดง'; });
+  document.getElementById('au-mail').oninput = e => { AUTH.email = e.target.value; };
+  document.getElementById('au-switch').onclick = () => { AUTH.mode = reg || lost ? 'login' : 'register'; showAuth(); };
+  const google = document.getElementById('au-google');
+  if (google) google.onclick = async () => {
     try { await fa.signInWithPopup(new firebase.auth.GoogleAuthProvider()); await startApp(); } catch (e) { showAuth(AUTH_ERR(e)); }
   };
   const forgot = document.getElementById('au-forgot');
-  if (forgot) forgot.onclick = async () => {
+  if (forgot) forgot.onclick = () => { AUTH.mode = 'forgot'; showAuth(); };
+  const sendReset = async () => {
     const email = val('au-mail').trim(); if (!email) return showAuth('กรอกอีเมลก่อน');
     try { await fa.sendPasswordResetEmail(email); showAuth('', 'ถ้าอีเมลนี้มีบัญชี ระบบส่งลิงก์ตั้งรหัสใหม่ให้แล้ว'); } catch (e) { showAuth(AUTH_ERR(e)); }
   };
   document.getElementById('auth-form').onsubmit = async ev => {
     ev.preventDefault();
+    if (lost) return sendReset();
     const email = val('au-mail').trim().toLowerCase(), password = val('au-p1');
     if (!email || !password) return showAuth('กรอกอีเมลและรหัสผ่าน');
     if (reg && password.length < 8) return showAuth('รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร');
