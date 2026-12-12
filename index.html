@@ -241,8 +241,13 @@ td .inp{min-width:180px}
    ไฟล์เดียวจบ ไม่ใช้โค้ดของแอปคู่มือ: อ่านข้อมูลรายการจากคู่มือที่ประกาศแล้วผ่าน RPC entry_info (อ่านอย่างเดียว)
    และส่งใบสมัครผ่าน RPC entry_submit เท่านั้น ไม่ต้องล็อกอิน ไม่ส่งข้อมูลกลับไปแก้คู่มือ
    ลิงก์: ?e=<รหัสคู่มือ> */
-const SUPA = {url:'https://uhdbfqhlzvffceulzlus.supabase.co', key:'sb_publishable_fzCPpev2p2YEiyTtnjI8yg_z0SWADKq'};
-const sb = window.supabase ? window.supabase.createClient(SUPA.url, SUPA.key, {auth:{persistSession:false, autoRefreshToken:false, detectSessionInUrl:false}}) : null;
+/* ระบบแยก + บังคับล็อกอิน: เปิดเมื่อมีโปรเจกต์ Supabase ของเว็บนี้แล้ว (รัน supabase/01_schema.sql) ใส่ค่าใน OWN_DB แล้วตั้ง LOGIN_REQUIRED = true */
+const LOGIN_REQUIRED = false;
+const OWN_DB = {url:'', key:''};
+const SUPA = LOGIN_REQUIRED ? OWN_DB : {url:'https://uhdbfqhlzvffceulzlus.supabase.co', key:'sb_publishable_fzCPpev2p2YEiyTtnjI8yg_z0SWADKq'};
+const sb = window.supabase && SUPA.url ? window.supabase.createClient(SUPA.url, SUPA.key, {auth: LOGIN_REQUIRED
+  ? {persistSession:true, autoRefreshToken:true, detectSessionInUrl:true, storageKey:'tef-entry-auth'}
+  : {persistSession:false, autoRefreshToken:false, detectSessionInUrl:false}}) : null;
 const ENTRY_ID = (new URLSearchParams(location.search).get('e') || '').replace(/[^a-zA-Z0-9-]/g, '');
 const DRAFT_KEY = 'tef-entry-draft-' + ENTRY_ID;
 /* โหมดตัวอย่าง ?e=demo: ใช้ข้อมูลรายการสมมติในหน้านี้เลย ไม่เรียกฐานข้อมูล ไม่ส่งใบสมัคร ไม่เก็บร่าง (ไว้ให้ดูหน้าตาและลองกรอก) */
@@ -652,7 +657,48 @@ function demoInfo(){
       {id:'c3', level:3, test:'T2023 Novice 1', date:d3, fee:'1800'}],
     entry:{opens:'', deadline:at(45), stalls:'40', stallIn:at(59), stallOut:at(63)}, docs:{}};
 }
-(async () => {
+/* ===== เข้าสู่ระบบ / Register (ใช้เมื่อ LOGIN_REQUIRED) ===== */
+let AUTH = {mode:'login', err:'', ok:''};
+const AUTH_ERR = e => /not_in_registry|Database error saving new user/i.test(e) ? 'ไม่พบอีเมลนี้ในทะเบียนสมาคม จึงไม่สามารถสมัครใช้งานได้ กรุณาติดต่อสมาคม'
+  : /Invalid login credentials/i.test(e) ? 'อีเมลหรือรหัสผ่านไม่ถูกต้อง' : /Email not confirmed/i.test(e) ? 'กรุณากดยืนยันในอีเมลก่อนเข้าสู่ระบบ' : e;
+function renderAuth(){
+  const reg = AUTH.mode === 'register';
+  const field = (id, label, type, ac) => `<label style="display:block;margin-top:12px">${label}<input class="inp" id="${id}" type="${type}" autocomplete="${ac}" style="width:100%"></label>`;
+  document.getElementById('apply').innerHTML = `<div class="panel" style="max-width:440px;margin:24px auto">
+    <h2 style="margin-top:0">${reg ? 'Register' : 'เข้าสู่ระบบ'}</h2><p>ใช้อีเมลที่ลงทะเบียนไว้กับสมาคม</p>
+    ${AUTH.err ? `<p role="alert" style="color:#b42318;font-weight:600">${esc(AUTH.err)}</p>` : ''}${AUTH.ok ? `<p role="status">${esc(AUTH.ok)}</p>` : ''}
+    <form id="auth-form">${field('au-mail','อีเมล','email','email')}${field('au-p1','รหัสผ่าน','password', reg ? 'new-password' : 'current-password')}
+    ${reg ? field('au-p2','ยืนยันรหัสผ่าน','password','new-password') : ''}
+    <button type="submit" class="btn primary" style="width:100%;margin-top:16px">${reg ? 'Register' : 'เข้าสู่ระบบ'}</button></form>
+    <button type="button" class="btn" id="au-google" style="width:100%;margin-top:10px">เข้าสู่ระบบด้วย Google</button>
+    <p style="text-align:center"><button type="button" class="btn" id="au-switch">${reg ? 'มีบัญชีแล้ว · เข้าสู่ระบบ' : 'Register'}</button>
+    ${reg ? '' : '<button type="button" class="btn" id="au-forgot">ลืมรหัสผ่าน</button>'}</p></div>`;
+  const val = id => (document.getElementById(id) || {}).value || '';
+  const show = (err, ok) => { AUTH.err = err || ''; AUTH.ok = ok || ''; renderAuth(); };
+  const back = location.href.split('#')[0];
+  document.getElementById('au-switch').onclick = () => { AUTH.mode = reg ? 'login' : 'register'; show(); };
+  document.getElementById('au-google').onclick = async () => { const {error} = await sb.auth.signInWithOAuth({provider:'google', options:{redirectTo:back}}); if (error) show(AUTH_ERR(error.message)); };
+  const forgot = document.getElementById('au-forgot');
+  if (forgot) forgot.onclick = async () => { const email = val('au-mail').trim(); if (!email) return show('กรอกอีเมลก่อน');
+    const {error} = await sb.auth.resetPasswordForEmail(email, {redirectTo:back}); show(error ? AUTH_ERR(error.message) : '', error ? '' : 'ถ้าอีเมลนี้มีบัญชี ระบบส่งลิงก์ตั้งรหัสใหม่ให้แล้ว'); };
+  document.getElementById('auth-form').onsubmit = async ev => {
+    ev.preventDefault();
+    const email = val('au-mail').trim().toLowerCase(), password = val('au-p1');
+    if (!email || !password) return show('กรอกอีเมลและรหัสผ่าน');
+    if (reg && password.length < 8) return show('รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร');
+    if (reg && password !== val('au-p2')) return show('รหัสผ่านสองช่องไม่ตรงกัน');
+    const {data, error} = reg ? await sb.auth.signUp({email, password, options:{emailRedirectTo:back}}) : await sb.auth.signInWithPassword({email, password});
+    if (error) return show(AUTH_ERR(error.message));
+    if (data.session) return startApp();
+    AUTH.mode = 'login'; show('', 'สมัครแล้ว กรุณากดยืนยันในอีเมลก่อนเข้าสู่ระบบ');
+  };
+}
+async function startApp(){
+  if (LOGIN_REQUIRED && !DEMO) {
+    if (!sb) { S.entryErr = 'ต่อเซิร์ฟเวอร์ไม่ได้'; return renderAll(); }
+    const {data} = await sb.auth.getSession();
+    if (!data.session) return renderAuth();
+  }
   if (DEMO) { S.book = bookFromInfo(demoInfo()); document.title = 'สมัครแข่งขันและจองคอก · ตัวอย่าง'; }
   else if (!ENTRY_ID) S.entryErr = 'ลิงก์ไม่ครบ ต้องมีรหัสรายการต่อท้าย เช่น …/?e=b-xxxxxx';
   else if (!sb) S.entryErr = 'ต่อเซิร์ฟเวอร์ไม่ได้ ตรวจสอบอินเทอร์เน็ตแล้วโหลดหน้านี้ใหม่';
@@ -663,7 +709,13 @@ function demoInfo(){
     else { S.book = bookFromInfo(data); document.title = `สมัครแข่งขันและจองคอก · ${eventName(S.book)}`; }
   }
   renderAll();
-})();
+}
+if (LOGIN_REQUIRED && sb) sb.auth.onAuthStateChange(async ev => {
+  if (ev !== 'PASSWORD_RECOVERY') return;
+  const p = prompt('ตั้งรหัสผ่านใหม่ (อย่างน้อย 8 ตัวอักษร)');
+  if (p && p.length >= 8) { const {error} = await sb.auth.updateUser({password:p}); alert(error ? error.message : 'ตั้งรหัสผ่านใหม่แล้ว'); }
+});
+startApp();
 })();
 </script>
 </body>
