@@ -251,7 +251,9 @@ main .btn{font-size:14px;font-weight:600}
   #apply{gap:16px}
   #apply .panel{padding:16px 14px;border-radius:14px}
   .brand img.seal{height:42px}
-  .brand-title{font-size:1.08rem}
+  .brand-title{font-size:15px}
+  .top .brand small,.top .top-meta{display:none}
+  .top .top-in{min-height:68px;flex-wrap:nowrap}
   .top-tag{display:none}
   #apply .steps.mobile-entry{display:flex;width:100%}
   #apply .steps{gap:4px;padding:4px}
@@ -950,7 +952,7 @@ function renderAuth(){
     if (reg && password !== val('p2')) return showAuth('รหัสผ่านสองช่องไม่ตรงกัน');
     try {
       if (reg) { const c = await fa.createUserWithEmailAndPassword(email, password); await c.user.sendEmailVerification(); await fa.signOut(); AUTH.mode = 'login';
-        return showAuth('', 'สมัครแล้ว กรุณากดลิงก์ยืนยันในอีเมลก่อนเข้าสู่ระบบ'); }
+        return showAuth('', 'ลงทะเบียนแล้ว กรุณายืนยันอีเมลก่อนเข้าสู่ระบบ'); }
       const keep = st.elements.remember && st.elements.remember.checked;
       await fa.setPersistence(keep ? firebase.auth.Auth.Persistence.LOCAL : firebase.auth.Auth.Persistence.SESSION);
       await fa.signInWithEmailAndPassword(email, password); await startApp();
@@ -993,15 +995,16 @@ async function sendEntry(entry){
   });
 }
 async function startApp(){
+  if (ENTRY_CLOSED) return renderAll();
   if (!ENTRY_ID) {
-    S.entryErr = 'ยังไม่ได้เลือกรายการแข่งขัน';
+    S.entryErr = 'กรุณาเลือกรายการแข่งขัน';
     return renderAll();
   }
   if (LOGIN_REQUIRED) {
-    if (!(await fbInit())) { S.entryErr = 'ต่อเซิร์ฟเวอร์ไม่ได้ ตรวจสอบอินเทอร์เน็ตแล้วโหลดหน้านี้ใหม่'; return renderAll(); }
+    if (!(await fbInit())) { S.entryErr = 'ไม่สามารถเชื่อมต่อระบบได้ กรุณาตรวจสอบอินเทอร์เน็ตและเปิดหน้านี้อีกครั้ง'; return renderAll(); }
     if (!(await checkMember())) return;
   }
-  if (!LOGIN_REQUIRED && !sb) S.entryErr = 'ต่อเซิร์ฟเวอร์ไม่ได้ ตรวจสอบอินเทอร์เน็ตแล้วโหลดหน้านี้ใหม่';
+  if (!LOGIN_REQUIRED && !sb) S.entryErr = 'ไม่สามารถเชื่อมต่อระบบได้ กรุณาตรวจสอบอินเทอร์เน็ตและเปิดหน้านี้อีกครั้ง';
   else {
     const {data, error} = await loadInfo();
     if (error) S.entryErr = 'โหลดข้อมูลรายการไม่สำเร็จ: ' + error.message;
